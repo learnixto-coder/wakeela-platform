@@ -65,14 +65,19 @@
   const hm = d => d ? `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` : '';
   // أوقات الحصص عن بعد (من المستخدمة 2026-10-26): ٤٠ دقيقة وبينها ٥ دقائق، ح١ ٧:٠٠ … ح٧ ١١:٣٠–١٢:١٠
   // 2026-11-19 (المستخدمة): تغيّر وقت الحصص هذا الأسبوع ← الحصة السابعة حتى ١:٣٠، وتُقبل اجتماعاتها حتى ٢:٣٠
-  const BELL = ['7:00', '7:45', '8:30', '9:15', '10:00', '10:45', '11:30'], BELL_END = ['7:40', '8:25', '9:10', '9:55', '10:40', '11:25', '13:30'],
-    pics = n => n === 1 ? 'صورة واحدة' : n === 2 ? 'صورتان' : `${ad(n)} ${n > 2 && n < 11 ? 'صور' : 'صورة'}`,
-    slot = p => `${ad(BELL[p - 1])}‏ – ‏${ad(BELL_END[p - 1])}`,   // RLM: البداية في اليمين
-    mins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+  // 2026-12-06 (المستخدمة): التوقيت الشتوي من 2026-11-15 حتى نهاية الفصل — ٤٥ دقيقة بلا استراحة: ح١ ٨:١٥ … ح٧ ١٢:٤٥–١:٣٠
+  // الأيام قبله تبقى على التوقيت الصيفي كما كانت (المواءمة: لا يتغير شيء في التقارير السابقة)
+  const WINTER = '2026-11-15', SUMMER_B = ['7:00', '7:45', '8:30', '9:15', '10:00', '10:45', '11:30'];
+  const mkB = (B, E) => ({ B, E, MID: B.map((b, i) => (mins(b) + mins(E[i])) / 2) }),
+    BS = mkB(SUMMER_B, ['7:40', '8:25', '9:10', '9:55', '10:40', '11:25', '13:30']),
+    BW = mkB(['8:15', '9:00', '9:45', '10:30', '11:15', '12:00', '12:45'], ['9:00', '9:45', '10:30', '11:15', '12:00', '12:45', '13:30']),
+    bellOf = iso => iso && iso >= WINTER ? BW : BS;
+  const pics = n => n === 1 ? 'صورة واحدة' : n === 2 ? 'صورتان' : `${ad(n)} ${n > 2 && n < 11 ? 'صور' : 'صورة'}`,
+    slot = (p, iso) => { const b = bellOf(iso); return `${ad(b.B[p - 1])}‏ – ‏${ad(b.E[p - 1])}`; };   // RLM: البداية في اليمين
+  function mins(s) { const [h, m] = s.split(':').map(Number); return h * 60 + m; }
   // الحصة من منتصف الاجتماع (المستخدمة 2026-10-26: «خلك في النصف» — بدء متأخر ٤ دقائق أو تجاوز ٥ لا يغيّرها):
   // أقرب حصة منتصفُها لمنتصف الاجتماع، من ٦:٤٥ حتى ١٣:٣٠
-  const MID = BELL.map((b, i) => (mins(b) + mins(BELL_END[i])) / 2);
-  const periodAt = d => { const t = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; if (t < mins(BELL[0]) - 15 || t > mins('14:30')) return 0;
+  const periodAt = d => { const t = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60, { B, MID } = bellOf(isoOf(d)); if (t < mins(B[0]) - 15 || t > mins('14:30')) return 0;
     let p = 1; MID.forEach((m, i) => { if (Math.abs(t - m) < Math.abs(t - MID[p - 1])) p = i + 1; }); return p; };
   const wa = (phone, text) => `https://wa.me/966${String(phone).replace(/\D/g, '').replace(/^0/, '')}?text=${encodeURIComponent(text)}`;
   const chipOf = (ok, txt) => `<span class="chip s-${ok ? 'ok' : 'none'}">${txt}</span>`;
@@ -118,7 +123,7 @@
     L.forEach(f => { if (f.p0 === undefined) f.p0 = f.p; if (f.ph === undefined) f.ph = hintOf(f.file); });
     pass(exp, L, 0);
     // تأخر المعلمة ذلك اليوم: وسيط (منتصف الاجتماع − منتصف حصته)؛ إن كان ١٠ دقائق فأكثر يُعاد التخمين بعد طرحه
-    const dl = L.filter(f => f.tm && f.p && exp[f.p - 1] && ck(exp[f.p - 1].g, exp[f.p - 1].s) === ck(f.g, f.s))
+    const MID = bellOf(iso).MID, dl = L.filter(f => f.tm && !f.ex && f.p && exp[f.p - 1] && ck(exp[f.p - 1].g, exp[f.p - 1].s) === ck(f.g, f.s))
       .map(f => { const d = new Date(f.tm); return d.getHours() * 60 + d.getMinutes() - MID[f.p - 1]; }).sort((a, b) => a - b);
     const lag = dl.length ? dl[dl.length >> 1] : 0;
     if (lag >= 10 && lag <= 90) pass(exp, L, lag);
@@ -134,7 +139,7 @@
   const partOf = (f, p) => expand(f).find(x => x.p === p) || f;
   function pass(exp, L, lag) {
     const by = {};
-    L.forEach(f => { f.q = lag && f.tm ? periodAt(new Date(f.tm - lag * 60000)) || f.p0 : f.p0; f.p = f.ph || f.q; (by[ck(f.g, f.s)] ||= []).push(f); });
+    L.forEach(f => { f.q = lag && f.tm && !f.ex ? periodAt(new Date(f.tm - lag * 60000)) || f.p0 : f.p0; f.p = f.ph || f.q; (by[ck(f.g, f.s)] ||= []).push(f); });
     for (const [k, fs] of Object.entries(by)) {
       const ps = exp.map((c, i) => c && ck(c.g, c.s) === k ? i + 1 : 0).filter(Boolean); if (!ps.length) continue;
       fs.sort((a, b) => (a.t0 || 0) - (b.t0 || 0));
@@ -164,14 +169,22 @@
         else P.present.push(p.name); });
       return P; });
   }
+  // ملف صنعته المنصة (قائمة اجتماع/صور مدرستي/تحضير يدوي): يبدأ على الجرس تمامًا. ٤٠ دقيقة بالضبط = صُنع بالتوقيت الصيفي (قبل 2026-12-06)،
+  // و٤٠ دقيقة وثانية = بتوقيت يومه — حصته من وقت بدايته ولا يُزاح بتأخر المعلمة
+  function exact(R, iso) {
+    if (!R.start || !R.end || R.start.getSeconds()) return 0;
+    const d = (R.end - R.start) / 1000, B = d === 2400 ? SUMMER_B : d === 2401 ? bellOf(iso).B : null; if (!B) return 0;
+    return B.indexOf(hm(R.start)) + 1;
+  }
   function lessonOf(A, r, file) {
     const R = { ...r, start: r.start && new Date(r.start), end: r.end && new Date(r.end), students: (r.students || []).map(x => ({ ...x, first: x.first && new Date(x.first) })) };
     const C = TEAMS.classify(R), iso = R.start ? isoOf(R.start) : '';
     let best = null; for (const k of Object.keys(A.roster)) { const m = matcher(A.roster[k]), n = C.filter(x => m(x.name)).length; if (!best || n > best.n) best = { k, n }; }
     // ٢ من الأسماء تكفي (2026-11-19: ح٧ حضرتها طالبتان + المديرة فلم يُعرف الفصل)
     const [g, s] = best && best.n >= Math.min(2, C.length) && best.n > 0 ? best.k.split('-').map(Number) : [0, 0];
-    const tm = R.start ? (R.end && R.end > R.start ? (+R.start + +R.end) / 2 : +R.start + 20 * 60000) : 0, p = tm ? periodAt(new Date(tm)) : 0;
-    return { iso, p, p0: p, t0: R.start ? R.start.getTime() : 0, tm, g, s, subj: R.title || '', file, start: hm(R.start), end: hm(R.end),
+    const tm = R.start ? (R.end && R.end > R.start ? (+R.start + +R.end) / 2 : +R.start + 20 * 60000) : 0, ex = exact(R, iso), p = ex || (tm ? periodAt(new Date(tm)) : 0);
+    return { iso, p, p0: p, ex: iso >= WINTER ? ex : 0,   // الأيام الصيفية كما كانت تمامًا
+      t0: R.start ? R.start.getTime() : 0, tm, g, s, subj: R.title || '', file, start: hm(R.start), end: hm(R.end),
       present: C.filter(x => x.kind === 'present').map(x => x.name), late: C.filter(x => x.kind === 'late').map(x => ({ n: x.name, t: hm(x.first) })),
       flash: C.filter(x => x.kind === 'flash').map(x => ({ n: x.name, d: Math.round(x.dur) + 'ث' })), h: halves(R, C) };
   }
@@ -615,7 +628,7 @@
     const pend = c => { const q = P.find(x => x.f.p2 === c.p) || P.find(x => !used.has(x) && x.f.p === c.p) || P.find(x => !used.has(x) && x.f.g === c.g && x.f.s === c.s && !r.cells.some(o => o.p === x.f.p)); if (q) used.add(q); return q; };
     const rows = r.cells.map(c => { const q = c.f ? null : pend(c); return { c, q, qf: q && partOf(q.f, c.p) }; }), extraP = P.filter(x => !used.has(x)), errs = PEND.filter(x => x.err);
     // يُعرض وقت الحصة الرسمي (المستخدمة 2026-10-26: وقت الاجتماع تقريبي)؛ وقت الاجتماع فقط لملف لم تُعرف حصته
-    const info = f => f ? `${esc(f.subj || '')}<br><span class="muted">${f.p ? slot(f.p) : esc(f.start || '') + (f.end ? ' – ' + esc(f.end) : '')}${f.part ? '<br>ملف واحد للحصتين' : ''}</span>` : '<span class="muted">—</span>';
+    const info = f => f ? `${esc(f.subj || '')}<br><span class="muted">${f.p ? slot(f.p, iso) : esc(f.start || '') + (f.end ? ' – ' + esc(f.end) : '')}${f.part ? '<br>ملف واحد للحصتين' : ''}</span>` : '<span class="muted">—</span>';
     const cnt = (f, c) => { if (!f || !c.g) return '<span class="muted">—</span>'; const L = lesson(A, { ...f, g: c.g, s: c.s }); return `${ad(L.here.length)} من ${ad(L.names.length)}${L.man.length ? ` <span class="chip s-man">منها ي ${ad(L.man.length)}</span>` : ''}`; };
     const drop = q => ` <button class="btn sm ghost" data-attdrop="${PEND.indexOf(q)}">إزالة</button>`;
     const del = f => ` <button class="btn sm ghost" data-attdel="${esc(iso)}|${esc(f.file)}" title="حذف الملف المرسل بالخطأ">حذف</button>`;
@@ -712,10 +725,11 @@
   }
   // «تقرير حضور» Teams مصنوع: كل من في kids حاضرة الحصة p كلها (وقت الجرس)، و who المنظمة
   function synth(iso, p, title, who, kids, fname) {
-    const [y, mo, d] = iso.split('-').map(Number), at = hh => { let [H, M] = hh.split(':').map(Number); const ap = H < 12 ? 'AM' : 'PM'; H = H % 12 || 12;
-      return `${mo}/${d}/${String(y).slice(2)}, ${H}:${String(M).padStart(2, '0')}:00 ${ap}`; };
+    const [y, mo, d] = iso.split('-').map(Number), at = (hh, sec = 0) => { let [H, M] = hh.split(':').map(Number); const ap = H < 12 ? 'AM' : 'PM'; H = H % 12 || 12;
+      return `${mo}/${d}/${String(y).slice(2)}, ${H}:${String(M).padStart(2, '0')}:${String(sec).padStart(2, '0')} ${ap}`; };
     // ٤٠ دقيقة من بداية الحصة دائمًا (ح٧ صارت حتى ١:٣٠ — ملف أطول قد يُحسب حصتين)
-    const e40 = mins(BELL[p - 1]) + 40, b = at(BELL[p - 1]), e = at(`${Math.floor(e40 / 60)}:${String(e40 % 60).padStart(2, '0')}`);
+    // نهايته بعد ٤٠ دقيقة وثانية: علامة أنه بتوقيت يومه (انظر exact)
+    const B = bellOf(iso).B, e40 = mins(B[p - 1]) + 40, b = at(B[p - 1]), e = at(`${Math.floor(e40 / 60)}:${String(e40 % 60).padStart(2, '0')}`, 1);
     const txt = ['1. الملخص', `عنوان الاجتماع\t${title}`, `وقت البدء\t${b}`, `وقت الانتهاء\t${e}`, '',
       '2. المشاركون', 'الاسم\tوقت الانضمام الأول\tوقت المغادرة الأخير\tمدة الاجتماع\tالبريد الإلكتروني\tالدور',
       ...who.map(n => `${n}\t${b}\t${e}\t40 د\t\tالمنظم`), ...kids.map(n => `${n}\t${b}\t${e}\t40 د\t\tالحضور`)].join('\r\n');
@@ -829,7 +843,7 @@
         const ps = iPeriods(A, G), N = A.roster[ck(G.g, G.s)] || [], ab = N.filter(n => G.st[n] === 'a'), un = N.filter(n => !G.seen.has(n));
         return `<div class="at-im">${th}
           <div class="at-sj"><label>الفصل <select data-attimg="${i}">${Object.keys(A.roster).sort().map(k => { const [g, s] = k.split('-').map(Number); return opt(k, ck(G.g, G.s), cls(g, s)); }).join('')}</select></label>
-          <label>الحصة <select data-attimp="${i}">${ps.length ? ps.map(p => opt(String(p), String(G.p), 'ح' + ad(p) + ' · ' + slot(p))).join('') : '<option value="">لا حصة لكِ مع هذا الفصل اليوم</option>'}</select></label></div>
+          <label>الحصة <select data-attimp="${i}">${ps.length ? ps.map(p => opt(String(p), String(G.p), 'ح' + ad(p) + ' · ' + slot(p, G.iso))).join('') : '<option value="">لا حصة لكِ مع هذا الفصل اليوم</option>'}</select></label></div>
           <p>${cls(G.g, G.s)}: حاضرات ${ad(N.length - ab.length)} · غائبات ${ad(ab.length)}${un.length ? ` · <b style="color:#a87a00">لم تظهر في الصور ${ad(un.length)}</b>` : ''}${G.unk ? ` · <b style="color:#b91c1c">${ad(G.unk)} غائبة لم أقرأ اسمها — اضغطي اسمها</b>` : ''}</p>
           <div class="at-sts">${N.map(n => `<button class="at-st ${G.st[n] === 'a' ? 'a' : 'h'}${G.seen.has(n) ? '' : ' u'}" data-attims="${i}|${esc(n)}">${esc(n)} <b>${G.st[n] === 'a' ? 'غائبة' : 'حاضرة'}</b></button>`).join('')}</div>
           ${ps.length ? '' : `<p style="color:#b91c1c">ليس لكِ حصة مع ${cls(G.g, G.s)} يوم ${DAYS[wday(iso)]} — افتحي يوم الحصة ثم أرفقي الصور</p>`}
@@ -995,7 +1009,7 @@
       <table class="tp-t"><tr><th>المادة</th><th>المرحلة الدراسية</th><th>الفصل</th><th>الحصة</th></tr>
         <tr><td>${H(subj || '')}</td><td>${STG[f.g] || ''}</td><td>${ad(f.s)}</td><td>${PN[f.p] || '—'}</td></tr></table>
       <table class="tp-t"><tr><th>الأسبوع الدراسي</th><th>اليوم</th><th>التاريخ الهجري</th><th>وقت الحصة</th></tr>
-        <tr><td>${WN[weekOf(iso)] || ''}</td><td>${DAYS[wday(iso)]}</td><td>${hij(iso)}</td><td>${f.p ? slot(f.p) : H(f.start + (f.end ? ' – ' + f.end : ''))}</td></tr></table>
+        <tr><td>${WN[weekOf(iso)] || ''}</td><td>${DAYS[wday(iso)]}</td><td>${hij(iso)}</td><td>${f.p ? slot(f.p, iso) : H(f.start + (f.end ? ' – ' + f.end : ''))}</td></tr></table>
       ${f.subj ? `<h2 class="tp-l">${H(f.subj)}</h2>` : ''}
       <table class="tp-t tp-st"><tr><th colspan="2" class="tp-c1">إحصائية الحضور</th></tr><tr><th>البيان</th><th>العدد</th></tr>
         <tr><td>عدد الطالبات الكلي</td><td>${ad(n)}</td></tr><tr><td>عدد الحاضرات الفعلي</td><td>${ad(h)}</td></tr>${L.man.length ? `<tr><td>منها حضور يدوي من المعلمة <span class="y">(ي)</span></td><td class="y">${ad(L.man.length)}</td></tr>` : ''}<tr><td>نسبة الحضور</td><td>${ad(pct(h, n))}٪</td></tr></table>
