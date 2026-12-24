@@ -1412,7 +1412,7 @@ function recPage() {
 let achLoad = null;
 function achPage() {
   if (window.ACH) return ACH.render();
-  achLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'ach.js?v=20261102'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
+  achLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'ach.js?v=20261224'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
     .then(() => route(), () => { achLoad = null; });
   return '<div class="card pad"><p class="muted" style="margin:0">جارٍ التحميل…</p></div>';
 }
@@ -1487,7 +1487,7 @@ document.addEventListener('change', async ev => {
 });
 /* ---------- «برامج الأنشطة الصفية» للمعلمة: برامجها من سجل خطة النشاط، وترفع الصور فقط ---------- */
 const cpList = () => D.ct.items.flatMap((it, j) => it.progs.map((p, k) => ({ it, p, id: j + '.' + k })));
-const CP_DAY = g => { const [y, m, d] = g.split('/').map(Number); return Date.UTC(y, m - 1, d); };
+const CP_DAY = g => { const [y, m, d] = String(g).split(/[\/-]/).map(Number); return Date.UTC(y, m - 1, d); };
 const cpState = p => { if (!p.from || !p.to) return ['بلا تاريخ في السجل', 'na']; const n = new Date(), t = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
   return t < CP_DAY(p.from.g) ? ['لم يبدأ', 'na'] : t > CP_DAY(p.to.g) ? ['انتهى', 'ok'] : ['جارٍ الآن', 'part']; };
 const cpD = x => x ? `${esc(x.d)} ${hStr(x.h)}` : '—';   // أرقام عربية، اليوم أقصى اليمين
@@ -2596,7 +2596,7 @@ function dash() {
 // «برامج النشاط الطلابي الصفية» (للوكيلة): سجل لكل برنامج في كل فصل من بوابة رائدة النشاط، بمصغّرات الشواهد والتقارير
 // (D.ctw من export.js؛ المصغّرات داخل ملفها المشفر، والمكبّرة في prev/c/<id>.bin بمفتاح المعاينات نفسه)
 const CTW = { g: '', d: '', s: '' };
-const ctwDay = g => { const [y, m, d] = g.split('/').map(Number); return Date.UTC(y, m - 1, d); };
+const ctwDay = g => { const [y, m, d] = String(g).split(/[\/-]/).map(Number); return Date.UTC(y, m - 1, d); };
 const ctwState = r => { if (!r.from || !r.to) return ['بلا تاريخ', 'na']; const n = new Date(), t = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
   return t < ctwDay(r.from.g) ? ['لم يبدأ', 'na'] : t > ctwDay(r.to.g) ? ['انتهى', 'ok'] : ['جارٍ الآن', 'part']; };
 const ctwD = x => x ? `${esc(x.d)} ${esc(x.h.split('/').reverse().join('/'))}هـ` : '—';

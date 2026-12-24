@@ -50,7 +50,7 @@
   const LEADER = 'أ. منى العمري', PRINCIPAL = 'أ. أمينة آل مشيط', SCHOOL = 'المتوسطة الحادية والعشرون';
   const stars = () => { try { return JSON.parse(localStorage.getItem(STAR) || '[]'); } catch { return []; } };
   const setStars = v => { try { localStorage.setItem(STAR, JSON.stringify(v.slice(-60))); } catch {} };
-  const gDay = g => { const [y, m, d] = String(g).split('/').map(Number); return Date.UTC(y, m - 1, d); };
+  const gDay = g => { const [y, m, d] = String(g).split(/[\/-]/).map(Number); return Date.UTC(y, m - 1, d); };
   const isImg = f => !/^video\//.test(f.m || '') && !/\.(mp4|mov|pdf|docx?)$/i.test(f.n || '');
   const pn = s => String(s || '').replace(/^برنامج\s+/, '');   // «برنامج X» → X
   const first = s => String(s || '').replace(/^أ\.\s*/, '').split(' ')[0];
