@@ -10,7 +10,7 @@
   const per = n => { const U = ['', 'واحدة', 'اثنتان', 'ثلاث', 'أربع', 'خمس', 'ست', 'سبع', 'ثماني', 'تسع', 'عشر'];
     return n === 1 ? 'حصة واحدة' : n === 2 ? 'حصتين' : n <= 10 ? U[n] + ' حصص' : n === 11 ? 'إحدى عشرة حصة' : n === 12 ? 'اثنتا عشرة حصة' : ar(n) + ' حصة'; };
   const DOM = { 'المواطنة والحياة': '#d9a400', 'الثقافة والفنون': '#e07b1a', 'الرياضة والصحة': '#d93f45', 'العلوم والتقنية': '#0b5d7a', 'النشاط الكشفي': '#0f97a8' };
-  const day = g => { const [y, m, d] = g.split('/').map(Number); return Date.UTC(y, m - 1, d); };
+  const day = g => { const [y, m, d] = String(g).split(/[\/-]/).map(Number); return Date.UTC(y, m - 1, d); };
   const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   const ST = { wait: ['لم يبدأ', 'na'], run: ['جارٍ الآن', 'part'], done: ['انتهى', 'ok'], nodate: ['بلا تاريخ في السجل', 'none'] };
   const stateOf = p => !p.from || !p.to ? 'nodate' : today < day(p.from.g) ? 'wait' : today > day(p.to.g) ? 'done' : 'run';
@@ -1085,7 +1085,7 @@
   const ctDt = x => x ? `${esc(x.d)} ${hd(x.h)}` : '—';
   const ctS = r => stateOf({ from: ctTue(r.from), to: ctTue(r.to) });   // الحالة بتواريخ الثلاثاء
   // اتفاقها 2026-11-09: البرنامج الصفي يبدأ يوم الثلاثاء وينتهي يوم الثلاثاء (رقم الأسبوع نفسه في السجل، واليوم يُحوَّل إلى ثلاثاء ذلك الأسبوع)
-  const ctTue = x => { if (!x || !x.g) return x; const [y, m, d] = x.g.split('/').map(Number), t = new Date(Date.UTC(y, m - 1, d)); t.setUTCDate(t.getUTCDate() - t.getUTCDay() + 2);
+  const ctTue = x => { if (!x || !x.g) return x; const [y, m, d] = String(x.g).split(/[\/-]/).map(Number), t = new Date(Date.UTC(y, m - 1, d)); t.setUTCDate(t.getUTCDate() - t.getUTCDay() + 2);
     const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' }).formatToParts(t), p = k => String(parseInt((f.find(z => z.type === k) || {}).value, 10)).padStart(2, '0');
     return Object.assign({}, x, { d: 'الثلاثاء', h: `${p('year')}/${p('month')}/${p('day')}`, g: `${t.getUTCFullYear()}/${String(t.getUTCMonth() + 1).padStart(2, '0')}/${String(t.getUTCDate()).padStart(2, '0')}` }); };
   const ctWho = r => r.T.map(t => t.name).sort((x, y) => x.localeCompare(y, 'ar')).join(' و ');   // 2026-11-18: الترتيب بأسماء المعلمات (الثنائي مرة واحدة)
