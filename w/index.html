@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#6c5ce7">
+<title>ورشة العمل والدورات للطالبات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#6c5ce7;--pri-s:#efecff;--ink:#2b2743;--mut:#655f7d;--ln:#ddd8ee;--ok:#1d7a43;--err:#b3261e;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6fc;color:var(--ink);font:16px/1.7 Rubik,system-ui,"Segoe UI",Tahoma,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--pri);color:#fff;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 22px) 16px 58px}
+header small{display:block;font-size:14px}
+header h1{margin:6px 0 0;font-size:26px;line-height:1.4;text-wrap:balance}
+main{max-width:600px;margin:-38px auto 0;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fff;border:1px solid var(--ln);border-radius:16px;padding:6px;margin-bottom:14px}
+.steps button{border:0;background:none;border-radius:11px;min-height:46px;font-weight:600;color:var(--mut);cursor:pointer}
+.steps button[aria-selected=true]{background:var(--pri-s);color:#4b3cc4}
+.box{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:18px 16px;margin-bottom:12px}
+label,.lb{display:block;font-weight:600;margin:0 0 6px}
+.f{margin-bottom:18px}
+input,select,textarea{width:100%;min-height:48px;border:1px solid #b9b2d6;border-radius:12px;background:#fff;padding:10px 12px}
+textarea{min-height:96px;resize:vertical}
+:focus-visible{outline:3px solid #b3a8ff;outline-offset:2px}
+.pad{position:relative}
+canvas{display:block;width:100%;aspect-ratio:300/110;border:1.5px dashed #a79fd0;border-radius:12px;background:#fcfbff;touch-action:none;cursor:crosshair}
+.clr{border:0;background:none;color:#4b3cc4;font-weight:600;min-height:44px;padding:0 4px;cursor:pointer}
+.hint{color:var(--mut);font-size:14px;margin:0}
+.it{border:0;padding:0;margin:0 0 20px}
+.it legend{font-weight:600;padding:0;margin-bottom:8px}
+.op{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.op label{position:relative;margin:0;font-weight:500;text-align:center;border:1px solid #b9b2d6;border-radius:12px;min-height:46px;display:grid;place-items:center;cursor:pointer}
+.op input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}
+.op label:has(:checked){background:var(--pri);border-color:var(--pri);color:#fff}
+.op label:has(:focus-visible){outline:3px solid #b3a8ff;outline-offset:2px}
+.miss legend{color:var(--err)}
+.go{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--pri);color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.err{color:var(--err);min-height:26px;margin:8px 0 0}
+.done{text-align:center;padding:26px 16px}
+.done svg{width:58px;height:58px;color:var(--ok)}
+.done h2{margin:8px 0 4px;font-size:21px}
+.done p{margin:0 0 16px;color:var(--mut)}
+.alt{border:0;background:none;color:#4b3cc4;font-weight:600;min-height:46px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><small>المتوسطة الحادية والعشرون</small><h1 id="ttl">ورشة العمل والدورات للطالبات</h1></header>
+<main id="app"><div class="box"><p class="hint">جارٍ التحميل…</p></div></main>
+<script>
+'use strict';
+const SB = 'https://bynymxmjzaeoyikuuwen.supabase.co', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ5bnlteG1qemFlb3lpa3V1d2VuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MzMyNzEsImV4cCI6MjEwNzQwOTI3MX0.lL2cNc0Q_rGOaSy8rtSLPSOU9dZ57Yw1C4MoMmd9jjo';
+const ITEMS = ['محتوى البرنامج التدريبي', 'تنظيم وسهولة محتوى المادة العلمية', 'مدة ومكان البرنامج', 'تنوع الأساليب والأنشطة المستخدمة', 'إلمام المتحدثة بمواضيع البرنامج', 'القدرة على إدارة اللقاء بفعالية', 'تحفيز الحاضرات على المشاركة', 'تحقيق أهداف البرنامج'];
+const OPTS = [[3, 'ممتاز'], [2, 'جيد جدًا'], [1, 'جيد']], CLS = ['أول', 'ثاني', 'ثالث'].flatMap(g => ['١', '٢', '٣'].map(n => g + ' ' + n));
+const ERR = { closed: 'التسجيل مغلق الآن، راجعي المعلمة.', name: 'اكتبي اسمك الثلاثي.', cls: 'اختاري فصلك.', sig: 'التوقيع غير واضح، امسحيه ووقّعي من جديد.', answers: 'أجيبي عن كل البنود.', full: 'اكتمل العدد، راجعي المعلمة.' };
+const Q = new URLSearchParams(location.search), code = Q.get('k') || 'qiyam', app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const dev = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
+let S = {}; try { S = JSON.parse(localStorage.getItem('ws-' + code)) || {}; } catch {}
+S.dev ||= dev();
+const save = () => { try { localStorage.setItem('ws-' + code, JSON.stringify(S)); } catch {} };
+save();
+let W = null, tab = Q.get('s') ? 's' : 'a', strokes = [];
+async function rpc(fn, body) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
+  try { const r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', signal: c.signal, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('http'); return await r.json(); } finally { clearTimeout(t); }
+}
+const OKI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>';
+function draw() {
+  const tabs = `<div class="steps" role="tablist">${[['a', 'تسجيل الحضور'], ['s', 'الاستبيان']].map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" data-tab="${k}">${l}${S[k] ? ' ✓' : ''}</button>`).join('')}</div>`;
+  const other = '<button class="alt" data-other>طالبة أخرى على هذا الجهاز</button>';
+  let h;
+  if (tab === 'a') h = S.a ? `<div class="box done">${OKI}<h2>تم تسجيل حضورك</h2><p>${esc(S.name)}، ${esc(S.cls)}</p>${S.s ? '' : '<button class="go" data-tab="s">الانتقال إلى الاستبيان</button>'}${other}</div>`
+    : `<form class="box" id="fa" novalidate><div class="f"><label for="nm">الاسم الثلاثي</label><input id="nm" autocomplete="name" maxlength="80"></div>
+      <div class="f"><label for="cl">الفصل</label><select id="cl"><option value="">اختاري الفصل</option>${CLS.map(c => `<option>${c}</option>`).join('')}</select></div>
+      <div class="f" style="margin-bottom:8px"><span class="lb" id="sl">التوقيع</span><canvas id="sg" width="900" height="330" role="img" aria-labelledby="sl"></canvas><button type="button" class="clr" data-clr>مسح التوقيع</button></div>
+      <button class="go">تسجيل الحضور</button><p class="err" role="alert"></p></form>`;
+  else h = S.s ? `<div class="box done">${OKI}<h2>وصل رأيك، شكرًا لكِ</h2><p>مشاركتك تساعدنا على تطوير الورش القادمة.</p>${S.a ? '' : '<button class="go" data-tab="a">تسجيل الحضور</button>'}${other}</div>`
+    : `<form class="box" id="fs" novalidate><div class="f"><label for="sn">الاسم (اختياري)</label><input id="sn" maxlength="80" value="${esc(S.name || '')}"></div>
+      ${ITEMS.map((t, i) => `<fieldset class="it" data-i="${i}"><legend>${t}</legend><div class="op">${OPTS.map(([v, l]) => `<label><input type="radio" name="q${i}" value="${v}">${l}</label>`).join('')}</div></fieldset>`).join('')}
+      <div class="f"><label for="nt">مقترحاتكِ تهمني (اختياري)</label><textarea id="nt" maxlength="600"></textarea></div>
+      <button class="go">إرسال الاستبيان</button><p class="err" role="alert"></p></form>`;
+  app.innerHTML = tabs + h; strokes = []; pad();
+}
+function pad() {
+  const c = document.getElementById('sg'); if (!c) return;
+  const g = c.getContext('2d'); g.lineWidth = 7; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#2b2743'; let cur = null;
+  const pt = e => { const r = c.getBoundingClientRect(), k = (v, m) => Math.max(0, Math.min(m, Math.round(v))); return [k((e.clientX - r.left) / r.width * 300, 300), k((e.clientY - r.top) / r.height * 110, 110)]; };
+  c.onpointerdown = e => { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch {} cur = [pt(e)]; strokes.push(cur); };
+  c.onpointermove = e => { if (!cur) return; const p = pt(e), q = cur[cur.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 2.5) return; cur.push(p); g.beginPath(); g.moveTo(q[0] * 3, q[1] * 3); g.lineTo(p[0] * 3, p[1] * 3); g.stroke(); };
+  c.onpointerup = c.onpointercancel = () => { cur = null; };
+}
+app.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]');
+  if (t) { tab = t.dataset.tab; draw(); scrollTo(0, 0); }
+  else if (e.target.closest('[data-clr]')) { strokes = []; const c = document.getElementById('sg'); c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+  else if (e.target.closest('[data-other]')) { S = { dev: dev() }; save(); tab = 'a'; draw(); }
+});
+app.addEventListener('change', e => { const f = e.target.closest('.miss'); if (f) f.classList.remove('miss'); });
+app.addEventListener('input', () => { const r = app.querySelector('.err'); if (r) r.textContent = ''; });
+app.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, er = f.querySelector('.err'), b = f.querySelector('.go'), lab = b.textContent; er.textContent = '';
+  const bad = (m, el) => { er.textContent = m; if (el) { el.scrollIntoView({ block: 'center' }); (el.matches('fieldset') ? el.querySelector('input') : el).focus({ preventScroll: true }); } };
+  let fn, body, next;
+  if (f.id === 'fa') {
+    const n = f.querySelector('#nm').value.trim().replace(/\s+/g, ' '), c = f.querySelector('#cl').value;
+    if (n.split(' ').length < 3) return bad(ERR.name, f.querySelector('#nm'));
+    if (!c) return bad(ERR.cls, f.querySelector('#cl'));
+    const sig = strokes.filter(s => s.length > 1).map(s => 'M' + s.map(p => p.join(' ')).join('L')).join('');
+    if (strokes.reduce((a, s) => a + s.length, 0) < 6) return bad('وقّعي بإصبعك داخل المربع.');
+    if (sig.length > 6000) return bad(ERR.sig);
+    fn = 'ws_attend_add'; body = { p_code: code, p_name: n, p_cls: c, p_sig: sig }; next = { a: 1, name: n, cls: c };
+  } else {
+    const ans = ITEMS.map((_, i) => +(f.querySelector(`[name=q${i}]:checked`)?.value || 0)), m = ans.indexOf(0);
+    if (m >= 0) { ans.forEach((v, i) => f.querySelector(`[data-i="${i}"]`).classList.toggle('miss', !v)); return bad(ERR.answers, f.querySelector(`[data-i="${m}"]`)); }
+    fn = 'ws_survey_add'; body = { p_code: code, p_name: f.querySelector('#sn').value, p_ans: ans, p_note: f.querySelector('#nt').value, p_dev: S.dev }; next = { s: 1 };
+  }
+  b.disabled = true; b.textContent = 'جارٍ الإرسال…';
+  try { const r = await rpc(fn, body); if (!r.ok) throw r; Object.assign(S, next); save(); draw(); scrollTo(0, 0); }
+  catch (x) { b.disabled = false; b.textContent = lab; bad(ERR[x.error] || 'تعذر الإرسال. تأكدي من الإنترنت ثم حاولي مرة أخرى.'); }
+});
+(async () => {
+  try { W = await rpc('ws_info', { p_code: code }); } catch { app.innerHTML = '<div class="box"><p class="hint">تعذر الاتصال. تأكدي من الإنترنت ثم أعيدي فتح الصفحة.</p></div>'; return; }
+  if (!W.ok) { app.innerHTML = '<div class="box"><p class="hint">الرابط غير صحيح. اطلبي الباركود من المعلمة.</p></div>'; return; }
+  document.getElementById('ttl').textContent = W.title; document.title = W.title;
+  if (!W.open) { app.innerHTML = '<div class="box"><p class="hint">التسجيل في هذه الورشة مغلق الآن.</p></div>'; return; }
+  draw();
+})();
+</script>
+</body>
+</html>
