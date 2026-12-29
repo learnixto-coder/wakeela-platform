@@ -172,7 +172,7 @@
   const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
   // عناصر تقييم الأداء الوظيفي ومؤشراتها (سلالم التقدير) كما في الملف؛ c = لون البطاقة
   // field = يُقاس ميدانيًا (طلب المستخدمة 2026-12-29): بلا شواهد ولا رفع ولا باركود، ويبقى «نفّذ / لم ينفّذ»
-  // ord = ترتيب العرض فقط؛ رقم المؤشر j ثابت لأنه مربوط بمجلده وباركوده وحالته المحفوظة
+  // ord = ترتيب العرض (والمؤشر غير المذكور فيه مخفي ولا يُحسب: المهام الأدائية دُمجت مع المشاريع)؛ رقم المؤشر j ثابت لأنه مربوط بمجلده وباركوده وحالته المحفوظة
   const ORD = e => e.ord || e.ind.map((_, j) => j);
   const EL = [
     { t: 'أداء الواجبات الوظيفية', w: 10, c: 4, field: true, ind: ['التقيد بالدوام الرسمي', 'تأدية الحصص الدراسية وفق الجدول الدراسي', 'المشاركة في الإشراف والمناوبة', 'إعداد ومتابعة الدروس والواجبات'] },
@@ -185,7 +185,7 @@
     { t: 'تهيئة البيئة التعليمية', w: 5, c: 3, field: true, ind: ['مراعاة حاجات الطالبات', 'التهيئة النفسية للطالبات', 'التحفيز', 'توفير متطلبات الدرس'] },
     { t: 'الإدارة الصفية', w: 5, c: 2, ind: ['القوانين الصفية', 'مراعاة الفروق الفردية', 'استخدام سجل المتابعة للتحفيز والتقويم'] },
     { t: 'تحليل نتائج المتعلمين وتشخيص مستوياتهم', w: 10, c: 4, ord: [3, 0, 1, 2], ind: ['تحليل الدرجات', 'تشخيص مستويات الطالبات', 'معالجة الفاقد التعليمي', 'خطة تطوير حسب تشخيص المستويات، وتشمل: الخطط العلاجية للطالبات الضعيفات والخطط الإثرائية للطالبات المتميزات'] },
-    { t: 'تنوع أساليب التقويم', w: 10, c: 1, ind: ['تطبيق الاختبارات الورقية والإلكترونية', 'المشاريع الطلابية', 'المهام الأدائية', 'ملفات إنجاز الطالبات'] }
+    { t: 'تنوع أساليب التقويم', w: 10, c: 1, ord: [0, 1, 3], ind: ['تنويع أساليب التقويم', 'المهام الأدائية والمشاريع الطلابية', 'المهام الأدائية', 'استخدام أساليب وأدوات تقويم مناسبة'] }
   ];
   const PF_DIR = 'سجل الأداء الوظيفي', PF_N = k => String(k + 1).padStart(2, '0') + ' - ' + EL[k].t;   // نفس أسماء tools/inbox.js
   // مجلدات «ملفاتي» → [العنصر، المؤشر]؛ «البرامج» و«المبادرات» تظهر في «ملفات أخرى من سجلك»
@@ -254,11 +254,11 @@
         x.all = [...x.cells, ...(pff.length ? [pfCell(pff)] : [])];
         x.n = x.all.reduce((a, c) => a + c.info.count, 0); x.st = indState(k, j, x.n > 0); x.done = x.st === 1; });
       const loose = pfE ? pfE.files.filter(f => f.j < 0 || f.j >= e.ind.length) : [];
-      const all = ind.flatMap(x => x.cells), shown = [...ind.flatMap(x => x.all), ...(loose.length ? [pfCell(loose)] : [])], done = ind.filter(x => x.done).length;
-      return { ...e, k, ind, all, shown, pfUrl: pfE && pfE.url, done, files: shown.reduce((a, c) => a + c.info.count, 0), full: done === ind.length, auto: all.length > 0 };
+      const all = ind.flatMap(x => x.cells), shown = [...ind.flatMap(x => x.all), ...(loose.length ? [pfCell(loose)] : [])], vis = ORD(e), done = vis.filter(j => ind[j].done).length;
+      return { ...e, k, ind, all, shown, pfUrl: pfE && pfE.url, done, files: shown.reduce((a, c) => a + c.info.count, 0), nInd: vis.length, full: done === vis.length, auto: all.length > 0 };
     });
     const other = cells.filter(c => !FMAP[c.f.label]);
-    const score = Math.round(E.reduce((a, e) => a + e.w * e.done / e.ind.length, 0));
+    const score = Math.round(E.reduce((a, e) => a + e.w * e.done / e.nInd, 0));
     return { E, other, score };
   }
 
@@ -283,7 +283,7 @@
           <div class="scroll">${PCARDS.map(([k, l, p, c, fs]) => { const ok = k === 'cv' || k === 'certs' ? pfDone(k) : fs.some(f => PF && PF[f]);
             return `<button class="pc" type="button" data-pr-p="${k}" style="background:var(--t${c})"><span class="ic" style="color:var(--t${c}i)">${I(p)}</span><b>${l}</b><small>${ok ? '✓ مكتمل' : 'لم يُعبّأ بعد'}</small></button>`; }).join('')}</div></div>
         <div><div class="h"><h3>توزيع الأوزان</h3><span class="more">نسبة المؤشرات الموثّقة في كل عنصر</span></div>
-          <div class="bars">${E.map(e => `<button class="bar-r" type="button" data-pr-k="${e.k}"><span>${AR(e.k + 1)}. ${esc(e.t)}</span><span class="trk"><i style="width:${Math.round(e.done / e.ind.length * 100)}%"></i></span><em>${AR(e.w)}٪</em></button>`).join('')}</div></div>
+          <div class="bars">${E.map(e => `<button class="bar-r" type="button" data-pr-k="${e.k}"><span>${AR(e.k + 1)}. ${esc(e.t)}</span><span class="trk"><i style="width:${Math.round(e.done / e.nInd * 100)}%"></i></span><em>${AR(e.w)}٪</em></button>`).join('')}</div></div>
         ${noFu ? '' : `<div><div class="h"><h3>متابعة التوثيق</h3></div>
           <div class="fu">${fuRow(fu.a, ['المتابعة الأولى', 'وكيلة الشؤون التعليمية'], '، عند المراجعة.')}${fuRow(fu.b, ['المتابعة الثانية', 'مديرة المدرسة'], '، بعد اكتمال العناصر.')}</div></div>`}
       </div>
@@ -291,7 +291,7 @@
         <div class="h"><h3>عناصر التقييم</h3><span class="c">${AR(L.length)}</span><span class="more">مجموع الأوزان ١٠٠٪</span></div>
         <div class="chips">${[['all', 'الكل'], ['full', 'مكتمل'], ['need', 'ناقص']].map(([k, l]) => `<button type="button" data-pr-st="${k}" aria-pressed="${F === k}">${l}</button>`).join('')}</div>
         <div class="els">${L.map(e => `<button class="el" type="button" data-pr-k="${e.k}"><span class="no" style="background:var(--t${e.c});color:var(--t${e.c}i)">${AR(e.k + 1)}</span><b>${esc(e.t)}</b><span class="w">${AR(e.w)}٪</span>
-          <span class="meta"><span>${AR(e.done)} من ${AR(e.ind.length)} مؤشرات، ${e.field ? 'يُقاس ميدانيًا' : AR(e.files) + ' شاهد'}</span>${e.auto ? `<span class="src auto">تلقائي من: ${esc([...new Set(e.all.map(c => c.f.group || c.f.label))].join('، '))}</span>` : ''}</span>
+          <span class="meta"><span>${AR(e.done)} من ${AR(e.nInd)} مؤشرات، ${e.field ? 'يُقاس ميدانيًا' : AR(e.files) + ' شاهد'}</span>${e.auto ? `<span class="src auto">تلقائي من: ${esc([...new Set(e.all.map(c => c.f.group || c.f.label))].join('، '))}</span>` : ''}</span>
           <span class="pg">${ORD(e).map(j => e.ind[j]).map(x => `<i class="${x.done ? 'on' : ''}"></i>`).join('')}</span>${thumbs(t, e.shown, 6)}</button>`).join('') || '<div style="text-align:center;color:var(--mut);padding:18px">لا توجد عناصر هنا</div>'}</div>
       </div></div>
       ${upOn(t) ? `<div class="upw" id="prUp" hidden>${uploadCard(t)}</div>` : ''}</div>`;
@@ -333,7 +333,7 @@
   }
   function openEl(k) {
     const t = me(), e = model(t).E[k]; openK = k;
-    const f0 = e.all[0], next = Math.max(0, e.ind.findIndex(x => !x.done));
+    const f0 = e.all[0], next = ORD(e).find(j => !e.ind[j].done) ?? ORD(e)[0];
     const body = `<h4>سلالم التقدير</h4><div class="ind">${ORD(e).map((j, i) => [e.ind[j], j, i]).map(([x, j, i]) => `<div class="ir2"><span>${AR(i + 1)}. ${esc(x.name)}</span>
         <span class="tog"><button type="button" class="y" data-pr-t="${j}:1" aria-pressed="${x.st === 1}">نفّذ</button><button type="button" class="n" data-pr-t="${j}:0" aria-pressed="${x.st === 0}">لم ينفّذ</button></span>
         ${e.field ? '' : `<span class="ev">${x.n ? thumbs(t, x.all, 5) + `<span>${AR(x.n)} شاهد</span>` : '<span>لا يوجد شاهد</span>'}${upBtn(k, j, '+ إرفاق شاهد', 'add')}${upList(k, j)}</span>`}</div>`).join('')}</div>
@@ -341,7 +341,7 @@
       ${e.field ? '<p class="note2">يُقاس هذا العنصر ميدانيًا، ولا يحتاج إلى إرفاق شواهد.</p>' : `<h4>باركود شواهد المؤشرات</h4>
       ${ORD(e).map((j, i) => [e.ind[j], j, i]).flatMap(([x, j, i]) => ((t.pq || {})[k + '.' + j] || []).map(q => `<div class="qrbox"><div class="qr" data-qr="${QR_BASE}${esc(q.q)}"></div><div><b>${AR(i + 1)}. ${esc(x.name)}</b><p>${q.l ? `مجلد «${esc(q.l)}»` : q.el ? 'مجلد العنصر، وفيه شواهد هذا المؤشر' : 'مجلد هذا المؤشر'} في OneDrive.</p><a href="${esc(q.u)}" target="_blank" rel="noopener" style="display:inline-block;padding:8px 0;color:#4a22c4;font-size:13.5px">فتح المجلد</a></div></div>`)).join('') || '<p class="note2">يظهر الباركود بعد التحديث القادم للمنصة.</p>'}
       <div class="acts2">${upBtn(k, next, 'رفع شاهد لهذا العنصر', 'btn3')}<a class="btn3 gh" href="${esc(f0 ? f0.info.url : e.pfUrl || t.url)}" target="_blank" rel="noopener">فتح في OneDrive</a></div>`}`;
-    openSheet(sheetHtml(AR(k + 1), esc(e.t), `الوزن ${AR(e.w)}٪، ${AR(e.done)} من ${AR(e.ind.length)} مؤشرات منفّذة`, `background:var(--t${e.c});color:var(--t${e.c}i)`, body), e.t);
+    openSheet(sheetHtml(AR(k + 1), esc(e.t), `الوزن ${AR(e.w)}٪، ${AR(e.done)} من ${AR(e.nInd)} مؤشرات منفّذة`, `background:var(--t${e.c});color:var(--t${e.c}i)`, body), e.t);
     document.querySelectorAll('.pr-sh [data-qr]').forEach(drawQr);
   }
   async function toggle(j, v) {

@@ -17,7 +17,14 @@ a{display:inline-block;background:#5f33e1;color:#fff;text-decoration:none;border
     const key = await crypto.subtle.importKey('raw', await h('k'), 'AES-GCM', false, ['decrypt']);
     const o = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12))));
     if (!o.u.startsWith('https://asrgirls-my.sharepoint.com/')) throw 0;
-    $('t').textContent = o.t; $('a').href = o.u; $('a').hidden = false; location.replace(o.u);
+    $('t').textContent = o.t;
+    if (o.l) {   // عنصر له أكثر من مجلد: زر لكل مجلد
+      if (!o.l.every(x => x[1].startsWith('https://asrgirls-my.sharepoint.com/'))) throw 0;
+      $('m').textContent = 'اختاري المجلد:';
+      for (const [l, u] of o.l) { const a = document.createElement('a'); a.textContent = l; a.href = u; a.rel = 'noreferrer'; a.style.cssText = 'display:block;margin:10px 0'; $('a').before(a); }
+      return;
+    }
+    $('a').href = o.u; $('a').hidden = false; location.replace(o.u);
   } catch (e) { $('m').textContent = e === 404 || e === 0 ? 'هذا الباركود غير معروف.' : 'تعذّر فتح المجلد، تحقّقي من الاتصال ثم أعيدي المسح.'; }
 })();
 </script></body></html>
