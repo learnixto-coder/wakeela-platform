@@ -78,7 +78,7 @@ function draw() {
   let h;
   if (tab === 'a') h = S.a ? `<div class="box done">${OKI}<h2>تم تسجيل حضورك</h2><p>${esc(S.name)}، ${esc(S.cls)}</p>${S.s ? '' : '<button class="go" data-tab="s">الانتقال إلى الاستبيان</button>'}${other}</div>`
     : `<form class="box" id="fa" novalidate><div class="f"><label for="nm">الاسم الثلاثي</label><input id="nm" autocomplete="name" maxlength="80"></div>
-      <div class="f"><label for="cl">الفصل</label><select id="cl"><option value="">اختاري الفصل</option>${CLS.map(c => `<option>${c}</option>`).join('')}</select></div>
+      <div class="f"><label for="cl">الفصل</label><select id="cl"><option value="">اختاري الفصل</option>${CLS.filter(c => code !== 'qiyam' || c.startsWith('ثالث')).map(c => `<option>${c}</option>`).join('')}</select></div>
       <div class="f" style="margin-bottom:8px"><span class="lb" id="sl">التوقيع</span><canvas id="sg" width="900" height="330" role="img" aria-labelledby="sl"></canvas><button type="button" class="clr" data-clr>مسح التوقيع</button></div>
       <button class="go">تسجيل الحضور</button><p class="err" role="alert"></p></form>`;
   else h = S.s ? `<div class="box done">${OKI}<h2>وصل رأيك، شكرًا لكِ</h2><p>مشاركتك تساعدنا على تطوير الورش القادمة.</p>${S.a ? '' : '<button class="go" data-tab="a">تسجيل الحضور</button>'}${other}</div>`

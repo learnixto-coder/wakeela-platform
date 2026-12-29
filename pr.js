@@ -265,6 +265,7 @@
     const L = E.filter(e => F === 'all' || (F === 'full' ? e.full : F === 'need' ? !e.full : !e.auto));
     const title = score >= 80 ? 'سجلك قارب على الاكتمال!' : score >= 40 ? 'تقدّم جيد، أكملي العناصر الناقصة' : 'ابدئي بتوثيق عناصر التقييم';
     // ترتيب التصميم بالضبط: (يمين) التحية، البطاقة البنفسجية، التعريف بالمعلمة (شريط)، توزيع الأوزان، متابعة التوثيق | (يسار) عناصر التقييم
+    const noFu = /شريف[ةه].*البارقي/.test(t.name || '');   // 2026-12-29: بلا «متابعة التوثيق» لشريفة البارقي
     const fu = (PF && PF.fu) || {};
     const fuRow = (x, who, wait) => x && x.at ? `<div class="fu-r"><span class="dot" style="background:var(--ok);color:var(--oki)">${I('<path d="m5 12 5 5L20 7"/>')}</span><div><b>${who[0]}</b><p>${esc(who[1])}: «${esc(x.note || '')}»</p></div><span class="sig" style="background:var(--ok);color:var(--oki)">وُقّعت ${esc(x.at)}</span></div>`
       : `<div class="fu-r"><span class="dot" style="background:var(--pri-soft);color:var(--pri)">${I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}</span><div><b>${who[0]}</b><p>${who[1]}${wait}</p></div><span class="sig" style="background:var(--pri-soft);color:var(--pri-d)">لم تبدأ</span></div>`;
@@ -278,8 +279,8 @@
             return `<button class="pc" type="button" data-pr-p="${k}" style="background:var(--t${c})"><span class="ic" style="color:var(--t${c}i)">${I(p)}</span><b>${l}</b><small>${ok ? '✓ مكتمل' : 'لم يُعبّأ بعد'}</small></button>`; }).join('')}</div></div>
         <div><div class="h"><h3>توزيع الأوزان</h3><span class="more">نسبة المؤشرات الموثّقة في كل عنصر</span></div>
           <div class="bars">${E.map(e => `<button class="bar-r" type="button" data-pr-k="${e.k}"><span>${AR(e.k + 1)}. ${esc(e.t)}</span><span class="trk"><i style="width:${Math.round(e.done / e.ind.length * 100)}%"></i></span><em>${AR(e.w)}٪</em></button>`).join('')}</div></div>
-        <div><div class="h"><h3>متابعة التوثيق</h3></div>
-          <div class="fu">${fuRow(fu.a, ['المتابعة الأولى', 'وكيلة الشؤون التعليمية'], '، عند المراجعة.')}${fuRow(fu.b, ['المتابعة الثانية', 'مديرة المدرسة'], '، بعد اكتمال العناصر.')}</div></div>
+        ${noFu ? '' : `<div><div class="h"><h3>متابعة التوثيق</h3></div>
+          <div class="fu">${fuRow(fu.a, ['المتابعة الأولى', 'وكيلة الشؤون التعليمية'], '، عند المراجعة.')}${fuRow(fu.b, ['المتابعة الثانية', 'مديرة المدرسة'], '، بعد اكتمال العناصر.')}</div></div>`}
       </div>
       <div class="col">
         <div class="h"><h3>عناصر التقييم</h3><span class="c">${AR(L.length)}</span><span class="more">مجموع الأوزان ١٠٠٪</span></div>

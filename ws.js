@@ -97,7 +97,7 @@
     return `<div class="wsl">${L.map(x => `<button type="button" data-wsgo="${x.code}" aria-pressed="${x === w}">${esc(x.title)}</button>`).join('')}<button type="button" data-ws="new">+ إضافة ورشة أو دورة</button></div>
     ${ERRM ? `<div class="wsc"><p>${ERRM}</p></div>` : ''}
     ${form === 'new' ? `<div class="wsc"><h3>ورشة أو دورة جديدة</h3>${formHtml()}</div>` : ''}
-    <div class="wsh"><h2>${esc(w.title)}</h2><p>${esc(w.kind)} للطالبات، ${w.date ? hd(w.date) : 'لم يحدد التاريخ بعد'}</p></div>
+    <div class="wsh"><h2>${esc(w.title)}</h2><p>${esc(w.kind)} ${w.code === 'qiyam' ? 'لطالبات ثالث متوسط' : 'للطالبات'}، ${w.date ? hd(w.date) : 'لم يحدد التاريخ بعد'}</p></div>
     ${form === 'edit' ? `<div class="wsc"><h3>تعديل البيانات</h3>${formHtml(w)}</div>` : ''}
     ${w.code === 'qiyam' ? `<section class="wsc"><h3>برنامج الورشة</h3><p class="wsm">حصة واحدة (${AR(45)} دقيقة): خمس قيم، وخمس مجموعات، وبطاقة موقف لكل مجموعة.</p>
       <div class="wsb">${B('show', 'تشغيل العرض', 1)}${B('plan', 'طباعة خطة البرنامج')}${B('cards', 'طباعة بطاقات المواقف')}</div></section>` : ''}
@@ -156,7 +156,7 @@ table{width:100%;border-collapse:collapse}th{background:#c5dfe3;font-weight:700}
     sheet('نتائج استبيان ' + w.title, P);
   }
   const planDoc = w => sheet('خطة برنامج ' + w.title, [`<h1><span>خطة ورشة عمل:</span> ${esc(w.title)}</h1>
-    <table><tbody><tr><th>الفئة المستهدفة</th><td>طالبات المرحلة المتوسطة</td><th>المدة</th><td>${AR(45)} دقيقة (حصة واحدة)</td></tr><tr><th>التاريخ</th><td>${w.date ? hd(w.date) : ''}</td><th>المكان</th><td></td></tr></tbody></table>
+    <table><tbody><tr><th>الفئة المستهدفة</th><td>طالبات الصف الثالث المتوسط</td><th>المدة</th><td>${AR(45)} دقيقة (حصة واحدة)</td></tr><tr><th>التاريخ</th><td>${w.date ? hd(w.date) : ''}</td><th>المكان</th><td></td></tr></tbody></table>
     <h2>فكرة البرنامج</h2><p>ورشة تفاعلية تنقل الطالبة من معرفة القيمة إلى ممارستها. تتعرف الطالبات على خمس قيم، ثم تناقش كل مجموعة موقفًا من الحياة المدرسية وتختار التصرف الذي يصنع الفرق، وتخرج كل طالبة بتعهد تطبقه خلال أسبوع.</p>
     <h2>الأهداف</h2><ol>${GOALS.map(g => `<li>${g}</li>`).join('')}</ol>
     <h2>القيم الخمس</h2><table><thead><tr><th style="width:26mm">القيمة</th><th>معناها</th><th>كيف تصنع الفرق</th></tr></thead><tbody>${VALS.map(v => `<tr><td><b>${v.n}</b></td><td class="r">${v.d}</td><td class="r">${v.x}</td></tr>`).join('')}</tbody></table>`,
@@ -166,7 +166,7 @@ table{width:100%;border-collapse:collapse}th{background:#c5dfe3;font-weight:700}
 
   /* ---------- العرض المرئي ---------- */
   function show(w) {
-    const S = [`<p class="hi">ورشة عمل للطالبات</p><h1>${esc(w.title)}</h1><p>إعداد وتنفيذ: ${BY}</p><p class="hi">${SCHOOL}</p>`,
+    const S = [`<p class="hi">ورشة عمل لطالبات ثالث متوسط</p><h1>${esc(w.title)}</h1><p>إعداد وتنفيذ: ${BY}</p><p class="hi">${SCHOOL}</p>`,
       `<h2>سجلي حضورك</h2><div class="qq" data-u="${esc(url(w))}"></div><p>امسحي الباركود، واكتبي اسمك وفصلك، ثم وقّعي.</p>`,
       '<p class="hi">سؤال الافتتاح</p><h1 style="font-size:clamp(34px,6vw,84px)">ما الكلمة التي تتمنين أن تصفكِ بها زميلاتك؟</h1><p>اكتبيها على الورقة اللاصقة.</p>',
       `<h2>قيمنا الخمس</h2><ul>${VALS.map(v => `<li>${v.n}</li>`).join('')}</ul>`,

@@ -1372,8 +1372,8 @@ const recOn = () => !!(D?.ct || D?.cn);
 // «سجل توثيق الأداء الوظيفي» (2026-11-12، لكل المعلمات؛ يحلّ محل «ملفاتي» المخفي بـ false && أعلاه): نموذج أ = pa.js (ترتيب سجل هدى، خط ثمانية)،
 // نموذج ب = pr.js (عناصر تقييم الأداء الـ11 + التعريف بالمعلمة). الأوزان والنسب للمعلمة فقط، لا تظهر للوكيلة ولا للمديرة.
 const prOn = () => !D?.planOnly && D?.teachers?.length === 1;
-// «نموذج ج» (2026-11-15): ابتسام الشهري + كرزية عسيري + هيفاء علي؛ مخفي عن بقية المعلمات
-const prBOn = () => prOn() && /ابتسام.*الشهري|كرزي[ةه].*عسيري|هيفاء/.test(D.teachers[0]?.name || '');
+// «نموذج ج» (2026-11-15): ابتسام الشهري + كرزية عسيري + هيفاء علي + شريفة البارقي (2026-12-29)؛ مخفي عن بقية المعلمات
+const prBOn = () => prOn() && /ابتسام.*الشهري|كرزي[ةه].*عسيري|هيفاء|شريف[ةه].*البارقي/.test(D.teachers[0]?.name || '');
 let prLoad = null, paLoad = null;
 function paPage() {
   if (window.PA) return PA.render();
@@ -1394,7 +1394,7 @@ function iniPage(a) {
 let wsLoad = null;
 function wsPage() {
   if (window.WS) return WS.render();
-  wsLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'ws.js?v=20261229a'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
+  wsLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'ws.js?v=20261229b'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
     .then(() => route(), () => { wsLoad = null; });
   return '<div class="card pad"><p class="muted" style="margin:0">جارٍ التحميل…</p></div>';
 }
@@ -1407,7 +1407,7 @@ function p3Page() {
 }
 function prPage() {
   if (window.PR) return PR.render();
-  prLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pr.js?v=20261112g'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
+  prLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pr.js?v=20261229a'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
     .then(() => route(), () => { prLoad = null; });
   return '<div class="card pad"><p class="muted" style="margin:0">جارٍ التحميل…</p></div>';
 }
