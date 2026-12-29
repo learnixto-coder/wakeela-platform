@@ -265,7 +265,7 @@
     const L = E.filter(e => F === 'all' || (F === 'full' ? e.full : F === 'need' ? !e.full : !e.auto));
     const title = score >= 80 ? 'سجلك قارب على الاكتمال!' : score >= 40 ? 'تقدّم جيد، أكملي العناصر الناقصة' : 'ابدئي بتوثيق عناصر التقييم';
     // ترتيب التصميم بالضبط: (يمين) التحية، البطاقة البنفسجية، التعريف بالمعلمة (شريط)، توزيع الأوزان، متابعة التوثيق | (يسار) عناصر التقييم
-    const noFu = /شريف[ةه].*البارقي/.test(t.name || '');   // 2026-12-29: بلا «متابعة التوثيق» لشريفة البارقي
+    const noFu = true;   // 2026-12-29: «متابعة التوثيق» مخفية عن كل المعلمات (للإرجاع: false)
     const fu = (PF && PF.fu) || {};
     const fuRow = (x, who, wait) => x && x.at ? `<div class="fu-r"><span class="dot" style="background:var(--ok);color:var(--oki)">${I('<path d="m5 12 5 5L20 7"/>')}</span><div><b>${who[0]}</b><p>${esc(who[1])}: «${esc(x.note || '')}»</p></div><span class="sig" style="background:var(--ok);color:var(--oki)">وُقّعت ${esc(x.at)}</span></div>`
       : `<div class="fu-r"><span class="dot" style="background:var(--pri-soft);color:var(--pri)">${I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}</span><div><b>${who[0]}</b><p>${who[1]}${wait}</p></div><span class="sig" style="background:var(--pri-soft);color:var(--pri-d)">لم تبدأ</span></div>`;
