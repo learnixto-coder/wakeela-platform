@@ -418,6 +418,6 @@
     if (e.target.closest('[data-pr-need]')) { F = 'need'; redraw(); document.querySelector('#prRoot .els')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   });
   // نموذج أ يفتح صفحات «التعريف بالمعلمة» نفسها من هنا (PR.profile(k)، ثم PR.PROFILE للعناوين)
-  { const s = document.createElement('script'); s.src = 'pcard.js?v=20261229a'; document.head.appendChild(s); }   // بطاقة الطباعة تُحمّل مسبقًا حتى تُفتح النافذة مع الضغطة
+  { const s = document.createElement('script'); s.src = 'pcard.js?v=20261229c'; document.head.appendChild(s); }   // بطاقة الطباعة تُحمّل مسبقًا حتى تُفتح النافذة مع الضغطة
   window.PR = { render, PROFILE, profile: async k => { await pfLoad(); openProfile(k); } };
 })();

@@ -28,22 +28,24 @@
       ['نادرًا ما يستخدم أساليب وأدوات تقييم مناسبة.', 'يعتمد فقط على نوع واحد من أساليب التقييم، لكنه قد لا يكون شاملًا بشكل كافٍ.', 'يستخدم أساليب وأدوات تقييم مناسبة تقوم على أسس علمية، ويُوظف مجموعة من أساليب التقييم متوافقة مع طبيعة الأهداف ومخرجات التعلم.', 'يستخدم أساليب وأدوات تقييم مناسبة تقوم على أسس علمية لرفع مستوى التحصيل الدراسي ويستخدم مجموعة متنوعة من أساليب التقويم تشمل الاختبارات التحريرية، المشاريع العملية، التقييمات الشفوية، والتقويم الإلكتروني، للوقوف على مدى استعداد المتعلمين وتشخيص امتلاكهم لمهارات وخبرات أساسية سابقة.', 'يستخدم أساليب وأدوات تقييم مناسبة لرفع مستوى التحصيل وتوظيفها في تحسين عملية التعليم، استخدام أساليب تقييم تساعد على قياس مدى تحقق أهداف العملية التعليمية وقياس تقدم التعلم وإصدار أحكام عن مستويات الطلبة.']]
   ];
   const PAGES = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10]];   // كصفحات النموذج
+  // مسميات العناصر كما في النموذج (تختلف قليلًا عن pr.js)
+  const NAME = { 3: 'التنوع في استراتيجيات التدريس', 6: 'توظيف تقنيات ووسائل التعلم المناسبة' };
   const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   const CSS = `@page{size:A4;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @font-face{font-family:Th;font-weight:400;src:url(fonts/thmanyahsans-Regular.woff2)}@font-face{font-family:Th;font-weight:700;src:url(fonts/thmanyahsans-Bold.woff2)}
-body{margin:0;background:#e8ebe9;font:7.35pt/1.38 Th,"Segoe UI",Tahoma,sans-serif;color:#111}
+body{margin:0;background:#e8ebe9;font:8pt/1.4 Th,"Segoe UI",Tahoma,sans-serif;color:#111}
 .bar{position:sticky;top:0;z-index:2;background:#fff;padding:10px;text-align:center;font-size:14px;border-bottom:1px solid #cfd6d2}.bar button{border:0;border-radius:10px;background:#157a4c;color:#fff;font:700 15px Th,Tahoma,sans-serif;padding:11px 24px;cursor:pointer}.bar span{display:block;margin-top:6px;color:#4c5751}
-.pg{position:relative;width:210mm;height:297mm;margin:12px auto;background:#fff;padding:7mm 9mm 8mm;overflow:hidden}.pg:before{content:"";position:absolute;inset:5mm;border:.3mm solid #222;pointer-events:none}
+.pg{position:relative;display:flex;flex-direction:column;width:210mm;height:296mm;margin:12px auto;background:#fff;padding:7mm 7mm 8mm;overflow:hidden}.pg:before{content:"";position:absolute;inset:4.5mm;border:.3mm solid #222;pointer-events:none}
 .pg:after{content:"";position:absolute;inset:auto 0 0 0;height:3mm;background:linear-gradient(to left,#4cb87c,#2a86bd)}
 .top{display:flex;justify-content:space-between;align-items:center;height:13mm}.top img{height:13mm}
 h1,h2{margin:0;color:#0b3a4a;font-size:12.5pt;line-height:1.25;border-bottom:.6mm solid #2cc07b;padding:0 1mm .5mm 8mm;display:inline-block}h2{margin:1mm 0 1mm}
 .inf{width:100%;border-collapse:separate;border-spacing:.7mm;font-size:9.5pt}.inf th{background:#2cc07b;color:#fff;width:15%;padding:.8mm}.inf td{background:#e9e9e9;width:35%;padding:.8mm 2mm;font-weight:700}
-.el{width:100%;border-collapse:separate;border-spacing:.35mm;table-layout:fixed}.el td,.el th{padding:.45mm 1.4mm;vertical-align:middle;text-align:right;font-weight:400}
-.el .n,.el .k{background:#2cc07b;color:#fff;text-align:center;padding:.5mm}.el .n span,.el .k span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;line-height:1.35}.el .n{font-size:8.6pt;font-weight:700}
-.el .d{background:#e9e9e9;font-weight:700}.el .d ul{margin:0;padding:0 5mm 0 0;list-style:none}.el .d li:before{content:"❖";margin-left:1.5mm}.el .s{background:#f4f4f4}
+.pg>*{flex:none}.pg>h2{align-self:flex-start}.pg>.el{flex:1 0 auto}.pg>.el+.el{margin-top:1mm}.el .hd{height:6mm}.el{width:100%;border-collapse:separate;border-spacing:.35mm;table-layout:fixed}.el td,.el th{padding:.45mm 1.4mm;vertical-align:middle;text-align:right;font-weight:400}
+.el .n,.el .k{background:#2cc07b;color:#fff;text-align:center;padding:.5mm}.el .n span,.el .k span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;line-height:1.35}.el .n{font-size:9.4pt;font-weight:700}
+.el .d{background:#e9e9e9;padding-block:.8mm}.el .d p{margin:0 0 .3mm;font-weight:700}.el .d ul{margin:0;padding:0 5mm 0 0;list-style:none}.el .d li{position:relative}.el .d li:before{content:"";position:absolute;right:-3.4mm;top:.52em;width:1.3mm;height:1.3mm;background:#2cc07b;transform:rotate(45deg)}.el .s{position:relative;padding-right:6.6mm!important}.el .s i{position:absolute;right:1.2mm;top:50%;transform:translateY(-50%);width:4mm;height:4mm;line-height:4mm;border-radius:50%;background:#2cc07b;color:#fff;font:700 6.4pt/4mm Th,Tahoma,sans-serif;text-align:center}.el .s{background:#f4f4f4}.el.f .d{background:#f4f4f4}
 .el .q{background:#2cc07b;padding:1mm;vertical-align:middle}.el.g .q{background:#e9e9e9}.hd td{background:#2cc07b!important;color:#fff;text-align:center!important;font-weight:700!important;font-size:8.6pt}.hd .e{background:none!important}
-.qs{display:flex;flex-wrap:wrap;gap:1mm;justify-content:center}.qi{width:27mm;background:#fff;border-radius:1mm;padding:.6mm;text-align:center;font-size:5.9pt;line-height:1.25;break-inside:avoid}.qi svg{display:block;width:17.5mm;height:17.5mm;margin:0 auto}.qi b{display:block}
-.qs.m{gap:.8mm}.qs.m .qi{width:18.1mm;padding:.5mm .3mm;font-size:5.8pt}.qs.m .qi svg{width:17mm;height:17mm}
+.qs{display:flex;flex-wrap:wrap;gap:1mm;justify-content:center}.qi{width:27mm;background:#fff;border-radius:1mm;padding:.6mm;text-align:center;font-size:6.4pt;line-height:1.25;break-inside:avoid}.qi svg{display:block;width:17.5mm;height:17.5mm;margin:0 auto}.qi b{display:block}
+.qs.m{gap:.8mm}.qs.m .qi{width:18.1mm;padding:.5mm .3mm;font-size:6pt}.qs.m .qi svg{width:17mm;height:17mm}
 @media print{.bar{display:none}body{background:#fff}.pg{margin:0;break-after:page}.pg:last-child{break-after:auto}}`;
 
   async function open(t, EL, base) {
@@ -55,15 +57,19 @@ h1,h2{margin:0;color:#0b3a4a;font-size:12.5pt;line-height:1.25;border-bottom:.6m
       const Q = await Promise.all(EL.map(async (e, k) => (await Promise.all(e.ind.map((n, j) => Promise.all(((t.pq || {})[k + '.' + j] || []).map(async q =>
         `<div class="qi">${await svg(q.q)}<b>${AR(j + 1)}. ${esc(n)}</b>${q.l ? `(${esc(q.l)})` : ''}</div>`))))).flat().join('')));
       const el = k => { const [d, li, end, s] = C[k], e = EL[k];
-        return `<table class="el${k % 2 ? ' g' : ''}"><colgroup><col style="width:11mm"><col style="width:7mm"><col><col style="width:58mm"></colgroup>${PAGES.some(p => p[0] === k) ? '<tr class="hd"><td>العنصر</td><td class="e" colspan="2"></td><td>الشواهد</td></tr>' : ''}
-          <tr><th class="n" rowspan="6"><span>${esc(e.t)} (${AR(e.w)}٪)</span></th><th class="k"><span>التفسير</span></th><td class="d">${d}${li.length ? `<ul>${li.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${end}</td><td class="q" rowspan="6"><div class="qs${Q[k].split('class="qi"').length > 5 ? ' m' : ''}">${Q[k]}</div></td></tr>
-          ${s.map((x, i) => `<tr>${i ? '' : '<th class="k" rowspan="5"><span>سلالم التقدير</span></th>'}<td class="s">${x}</td></tr>`).join('')}</table>`; };
+        return `<table class="el${(k < 4 ? k % 2 === 0 : k % 2) ? ' g' : ''}${PAGES.some(p => p[0] === k) ? ' f' : ''}"><colgroup><col style="width:11mm"><col style="width:7mm"><col><col style="width:58mm"></colgroup>${PAGES.some(p => p[0] === k) ? '<tr class="hd"><td>العنصر</td><td class="e" colspan="2"></td><td>الشواهد</td></tr>' : ''}
+          <tr><th class="n" rowspan="6"><span>${esc(NAME[k] || e.t)} (${AR(e.w)}٪)</span></th><th class="k"><span>التفسير</span></th><td class="d"><p${li.length ? '' : ' style="font-weight:400"'}>${d}</p>${li.length ? `<ul>${li.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${end}</td><td class="q" rowspan="6"><div class="qs${[3, 5].includes(Q[k].split('class="qi"').length - 1) ? ' m' : ''}">${Q[k]}</div></td></tr>
+          ${s.map((x, i) => `<tr>${i ? '' : '<th class="k" rowspan="5"><span>سلالم التقدير</span></th>'}<td class="s"><i>${AR(i + 1)}</i>${x}</td></tr>`).join('')}</table>`; };
       const nm = t.name.replace(/\s+/g, ' ').trim();
       const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><base href="${esc(location.href.split('#')[0])}"><title>بطاقة شواهد الأداء الوظيفي - ${esc(nm)}</title><style>${CSS}</style></head><body>
         <div class="bar"><button type="button" onclick="print()">طباعة أو حفظ PDF</button><span>الورق A4 عمودي، والمقياس ١٠٠٪ حتى يُقرأ الباركود بوضوح</span></div>
         ${PAGES.map((p, i) => `<section class="pg">${i ? '' : `<div class="top"><h1>البيانات الأساسية</h1><img src="moe-logo.png" alt="وزارة التعليم"></div>
           <table class="inf"><tr><th>المدرسة</th><td>المتوسطة الحادية والعشرون</td><th>المرحلة</th><td>المتوسطة</td></tr><tr><th>اسم المعلمة</th><td>${esc(nm)}</td><th>العام الدراسي</th><td>١٤٤٨هـ</td></tr></table><h2>عناصر تقييم أداء معلم</h2>`}${p.map(el).join('')}</section>`).join('')}</body></html>`;
       w.document.open(); w.document.write(html); w.document.close();
+      // ٣ صفحات دائمًا: أكبر خط واحد تتسع به الصفحات الثلاث على هذا الجهاز
+      const fit = () => { const B = w.document.body, over = () => [...w.document.querySelectorAll('.pg')].some(p => { const r = p.getBoundingClientRect(), mm = r.width / 210; return p.lastElementChild.getBoundingClientRect().bottom > r.bottom - 7.5 * mm; });
+        for (let z = 9; z >= 6; z -= .1) { B.style.fontSize = z.toFixed(1) + 'pt'; if (!over()) break; } };
+      await Promise.all([400, 700].map(x => w.document.fonts.load(x + ' 10px Th', 'أ'))).catch(() => {}); fit(); w.document.fonts.ready.then(fit);
     } catch { w.document.body.innerHTML = '<p dir="rtl" style="font:18px Tahoma;padding:30px">تعذّر تجهيز الباركود، تحقّقي من الاتصال ثم أعيدي المحاولة.</p>'; }
   }
   window.PCARD = { open };

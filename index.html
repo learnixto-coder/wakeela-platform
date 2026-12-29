@@ -194,6 +194,7 @@ body.lmode nav.tabs,body.lmode #reload{display:none}
 .fold[open] summary{border-bottom:1px solid var(--line)}
 .files{list-style:none;margin:0;padding:6px 0}
 .files li{display:flex;gap:10px;padding:7px 14px;font-size:13.5px;align-items:baseline}
+.files .fopen{border:0;background:none;padding:4px 0;font:inherit;color:var(--brand);text-align:start;text-decoration:underline;text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere}
 .files li .n{flex:1;min-width:0;overflow-wrap:anywhere}
 .files li .d{color:var(--muted);font-size:12.5px;white-space:nowrap;direction:ltr}
 .ext{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--soft);color:var(--muted);text-transform:uppercase;direction:ltr}
@@ -750,6 +751,7 @@ document.querySelector('#tabs').addEventListener('click', e => { const b = e.tar
 function bind(el) {
   el.querySelectorAll('[data-go]').forEach(x => x.addEventListener('click', () => go(x.dataset.go)));
   if (el.querySelector('.th-i')) thumbsFill(el);
+  el.querySelectorAll('.fopen').forEach(b => b.addEventListener('click', () => wOpen(b)));   // اسم الملف في صفحة المعلمة (الوكيلة والمديرة) يفتح المعاينة
   if (el.querySelector('[data-sigpad]')) sigInit(el);
   el.querySelectorAll('[data-open]').forEach(x => x.addEventListener('click', () => {
     const d = el.querySelector(`details[data-fi="${x.dataset.open}"]`); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }));
@@ -992,6 +994,8 @@ function reminderFor(t) {
     `\nشاكرين تعاونك.`;
 }
 
+// 2026-12-29 (طلب المستخدمة، تخفيف): الصور الصغيرة لمرفقات المعلمة مخفية عند الوكيلة والمديرة؛ المعاينة تفتح بالضغط على اسم الملف. للإرجاع: true
+const ADM_THUMBS = false;
 function teacher(i) {
   const t = D.teachers[i]; if (!t) return '<div class="empty">غير موجودة</div>';
   const msg = reminderFor(t);
@@ -1000,9 +1004,9 @@ function teacher(i) {
     const flagged = c.info.files.filter(x => x.f).length;
     return `<details class="fold" data-fi="${c.f.i}"><summary><div class="grow"><div class="t">${esc(c.f.label)}</div>
       <div class="g">${c.f.group ? esc(c.f.group) + ' · ' : ''}${nf(c.info.count)} من ${nf(c.f.min)} مطلوب${c.info.last ? ' · آخر رفع ' + esc(c.info.last) : ''}${flagged ? ` · <span class="warn">${nf(flagged)} ملاحظة</span>` : ''}</div>
-      ${c.info.files.length ? `<div class="fth">${c.info.files.slice(0, 20).map(x => `<span class="th-i" role="button" tabindex="0" data-n="${esc(t.name)}" data-url="${esc(c.info.url ? wFileUrl(c.info.url, x.n.split(' / ').join('/')) : '')}" data-key="${esc(t.name + '|' + c.f.key + '|' + x.n)}" data-x="${esc(x.x || '')}">${seenMark(t.name + '|' + c.f.key + '|' + x.n)}</span>`).join('')}</div>` : ''}</div>${chip(c.s)}</summary>
+      ${c.info.files.length && (D.kind === 'teacher' || ADM_THUMBS) ? `<div class="fth">${c.info.files.slice(0, 20).map(x => `<span class="th-i" role="button" tabindex="0" data-n="${esc(t.name)}" data-url="${esc(c.info.url ? wFileUrl(c.info.url, x.n.split(' / ').join('/')) : '')}" data-key="${esc(t.name + '|' + c.f.key + '|' + x.n)}" data-x="${esc(x.x || '')}">${seenMark(t.name + '|' + c.f.key + '|' + x.n)}</span>`).join('')}</div>` : ''}</div>${chip(c.s)}</summary>
       ${c.info.parentLoose ? `<div class="pad warn" style="padding-bottom:0">${nf(c.info.parentLoose)} ملف في «${esc(c.f.group)}» غير موزّع على المجلدات الفرعية</div>` : ''}
-      ${c.info.files.length ? `<ul class="files">${c.info.files.map(fileLi).join('')}</ul>` : '<div class="empty">المجلد فارغ</div>'}
+      ${c.info.files.length ? `<ul class="files">${c.info.files.map(x => D.kind === 'teacher' ? fileLi(x) : fileLi(x, t.name + '|' + c.f.key + '|' + x.n, c.info.url ? wFileUrl(c.info.url, x.n.split(' / ').join('/')) : '')).join('')}</ul>` : '<div class="empty">المجلد فارغ</div>'}
       <div class="acts">${D.kind === 'teacher' && upOn(t) ? `<button class="btn sm" data-attach="f:${c.f.i}">إرفاق ملفات هنا</button>` : ''}<a class="btn sm ghost" href="${esc(c.info.url)}" target="_blank" rel="noopener">فتح المجلد في OneDrive</a></div></details>`;
   }).join('');
   if (D.kind === 'teacher') return teacherDash(t, folds);
@@ -1407,7 +1411,7 @@ function p3Page() {
 }
 function prPage() {
   if (window.PR) return PR.render();
-  prLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pr.js?v=20261229d'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
+  prLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pr.js?v=20261229f'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
     .then(() => route(), () => { prLoad = null; });
   return '<div class="card pad"><p class="muted" style="margin:0">جارٍ التحميل…</p></div>';
 }
@@ -2669,7 +2673,7 @@ async function thumbsFill(el) {
   }), { rootMargin: '200px' });
   S.forEach(s => io.observe(s));
 }
-const fileLi = x =>`<li><span class="ext">${esc(x.x || '—')}</span><span class="n">${esc(x.n)}${x.f ? ` <span class="warn">(${esc(x.f.join('، '))})</span>` : ''}</span><span class="d">${esc(x.d)}</span></li>`;
+const fileLi = (x, key, url) =>`<li><span class="ext">${esc(x.x || '—')}</span><span class="n">${typeof key === 'string' ? `<button type="button" class="fopen" data-wkey="${esc(key)}" data-url="${esc(url)}" title="${esc(x.n)}">${esc(x.n)}</button>` : esc(x.n)}${x.f ? ` <span class="warn">(${esc(x.f.join('، '))})</span>` : ''}</span><span class="d">${esc(x.d)}</span></li>`;
 
 // --- المجلدات: the content of every file, folder by folder (previews built by tools/previews.py into site/prev/)
 const fvs = { fi: 0, t: 'all', k: 0, mode: 'grid' };   // mode: 'grid' = thumbnails of all files, 'one' = one file at a time
