@@ -54,7 +54,7 @@ h1,h2{margin:0;color:#0b3a4a;font-size:12.5pt;line-height:1.25;border-bottom:.6m
     w.document.write('<meta charset="utf-8"><p dir="rtl" style="font:18px Tahoma;padding:30px">جارٍ تجهيز البطاقة…</p>');
     const svg = async tok => { const d = document.createElement('div'); d.dataset.qr = base + tok; await drawQr(d); if (!d.querySelector('svg')) throw 0; return d.innerHTML; };
     try {
-      const Q = await Promise.all(EL.map(async (e, k) => (await Promise.all(e.ind.map((n, j) => Promise.all(((t.pq || {})[k + '.' + j] || []).map(async q =>
+      const Q = await Promise.all(EL.map(async (e, k) => e.field ? '<b style="font-size:9.5pt;text-align:center">يُقاس ميدانيًا</b>' : (await Promise.all(e.ind.map((n, j) => Promise.all(((t.pq || {})[k + '.' + j] || []).map(async q =>
         `<div class="qi">${await svg(q.q)}<b>${AR(j + 1)}. ${esc(n)}</b>${q.l ? `(${esc(q.l)})` : ''}</div>`))))).flat().join('')));
       const el = k => { const [d, li, end, s] = C[k], e = EL[k];
         return `<table class="el${(k < 4 ? k % 2 === 0 : k % 2) ? ' g' : ''}${PAGES.some(p => p[0] === k) ? ' f' : ''}"><colgroup><col style="width:11mm"><col style="width:7mm"><col><col style="width:58mm"></colgroup>${PAGES.some(p => p[0] === k) ? '<tr class="hd"><td>العنصر</td><td class="e" colspan="2"></td><td>الشواهد</td></tr>' : ''}

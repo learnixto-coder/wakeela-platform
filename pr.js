@@ -171,16 +171,17 @@
     return AR([g('day'), g('month'), g('year')].join('/')) + 'هـ'; } catch { return iso; } };
   const I = p => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
   // عناصر تقييم الأداء الوظيفي ومؤشراتها (سلالم التقدير) كما في الملف؛ c = لون البطاقة
+  // field = يُقاس ميدانيًا (طلب المستخدمة 2026-12-29): بلا شواهد ولا رفع ولا باركود، ويبقى «نفّذ / لم ينفّذ»
   const EL = [
-    { t: 'أداء الواجبات الوظيفية', w: 10, c: 4, ind: ['التقيد بالدوام الرسمي', 'تأدية الحصص الدراسية وفق الجدول الدراسي', 'المشاركة في الإشراف والمناوبة', 'إعداد ومتابعة الدروس والواجبات'] },
+    { t: 'أداء الواجبات الوظيفية', w: 10, c: 4, field: true, ind: ['التقيد بالدوام الرسمي', 'تأدية الحصص الدراسية وفق الجدول الدراسي', 'المشاركة في الإشراف والمناوبة', 'إعداد ومتابعة الدروس والواجبات'] },
     { t: 'التفاعل مع المجتمع المهني', w: 10, c: 2, ind: ['المشاركة في مجتمعات التعلم المهنية', 'تبادل الزيارات', 'الدروس التطبيقية', 'حضور الدورات والورش التدريبية'] },
-    { t: 'التفاعل مع أولياء الأمور', w: 10, c: 1, ind: ['التواصل مع أولياء الأمور', 'تزويد أولياء الأمور بمستويات الطالبات', 'إيصال الملاحظات المهمة لأولياء الأمور', 'تفعيل الخطة الأسبوعية للمدرسة', 'المشاركة الفاعلة في الجمعية العمومية'] },
+    { t: 'التفاعل مع أولياء الأمور', w: 10, c: 1, ind: ['التواصل مع أولياء الأمور', 'تزويد أولياء الأمور بمستويات الطالبات', 'إيصال الملاحظات المهمة لأولياء الأمور', 'تفعيل الخطة الأسبوعية للمدرسة'] },
     { t: 'التنويع في استراتيجيات التدريس', w: 10, c: 3, ind: ['استخدام استراتيجيات متنوعة', 'مراعاة الفروق الفردية'] },
-    { t: 'تحسين نتائج المتعلمين', w: 10, c: 2, ind: ['معالجة الفاقد التعليمي', 'وضع الخطط العلاجية للطالبات الضعيفات', 'وضع الخطط الإثرائية للطالبات المتميزات', 'تكريم الطالبات المتميزات'] },
+    { t: 'تحسين نتائج المتعلمين', w: 10, c: 2, ind: ['معالجة الفاقد التعليمي', 'وضع الخطط العلاجية للطالبات الضعيفات', 'وضع الخطط الإثرائية للطالبات المتميزات', 'التكريم وشهادات الشكر'] },
     { t: 'إعداد وتنفيذ خطة التعلم', w: 10, c: 4, ind: ['توزيع المنهج وإعداد الدروس', 'إعداد الواجبات والاختبارات', 'تنفيذ الدروس'] },
     { t: 'توظيف تقنيات ووسائل التعلم', w: 10, c: 1, ind: ['دمج التقنية في التعليم', 'التنويع في الوسائل التعليمية'] },
     { t: 'تهيئة البيئة التعليمية', w: 5, c: 3, ind: ['مراعاة حاجات الطالبات', 'التهيئة النفسية للطالبات', 'التحفيز المادي والمعنوي', 'توفير متطلبات الدرس'] },
-    { t: 'الإدارة الصفية', w: 5, c: 2, ind: ['ضبط سلوك الطالبات', 'شد انتباه الطالبات', 'متابعة الحضور والغياب والتأخر'] },
+    { t: 'الإدارة الصفية', w: 5, c: 2, ind: ['القوانين الصفية', 'مراعاة الفروق الفردية', 'استخدام سجل المتابعة للتحفيز والتقويم'] },
     { t: 'تحليل نتائج المتعلمين وتشخيص مستوياتهم', w: 10, c: 4, ind: ['تحليل نتائج الاختبارات', 'تصنيف الطالبات حسب النتائج', 'معالجة الفاقد التعليمي', 'تحديد نقاط القوة والضعف'] },
     { t: 'تنوع أساليب التقويم', w: 10, c: 1, ind: ['تطبيق الاختبارات الورقية والإلكترونية', 'المشاريع الطلابية', 'المهام الأدائية', 'ملفات إنجاز الطالبات'] }
   ];
@@ -275,7 +276,7 @@
         <div class="top"><span class="ava">${esc(t.short.trim()[0] || '')}</span><div><small>مرحبًا</small><h2>أ. ${esc(t.short)}</h2></div><span class="yr">العام الدراسي ١٤٤٨هـ</span></div>
         <div class="hero"><div class="tx"><h3>${title}</h3><p class="sub">${AR(fullN)} من ${AR(E.length)} عناصر مكتملة الشواهد</p><button class="go" type="button" data-pr-need>عرض العناصر الناقصة</button></div>
           <div class="ring" style="--v:${score}"><b>${AR(score)}٪<small>من الأوزان</small></b></div></div>
-        ${t.pq ? `<button type="button" class="pcb" data-pr-card>${I('<path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z"/>')}<span><b>طباعة بطاقة الشواهد</b><small>العناصر الأحد عشر، ومقابل كل عنصر باركود شواهده</small></span></button>` : ''}
+        ${t.pq ? `<button type="button" class="pcb" data-pr-card>${I('<path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z"/>')}<span><b>طباعة بطاقة الشواهد</b><small>العناصر الأحد عشر مع باركود الشواهد، والعنصر الأول يُقاس ميدانيًا</small></span></button>` : ''}
         <div><div class="h"><h3>التعريف بالمعلمة</h3><span class="c">${AR(PCARDS.length)}</span><span class="more">تُعبّأ مرة واحدة</span></div>
           <div class="scroll">${PCARDS.map(([k, l, p, c, fs]) => { const ok = k === 'cv' || k === 'certs' ? pfDone(k) : fs.some(f => PF && PF[f]);
             return `<button class="pc" type="button" data-pr-p="${k}" style="background:var(--t${c})"><span class="ic" style="color:var(--t${c}i)">${I(p)}</span><b>${l}</b><small>${ok ? '✓ مكتمل' : 'لم يُعبّأ بعد'}</small></button>`; }).join('')}</div></div>
@@ -288,7 +289,7 @@
         <div class="h"><h3>عناصر التقييم</h3><span class="c">${AR(L.length)}</span><span class="more">مجموع الأوزان ١٠٠٪</span></div>
         <div class="chips">${[['all', 'الكل'], ['full', 'مكتمل'], ['need', 'ناقص']].map(([k, l]) => `<button type="button" data-pr-st="${k}" aria-pressed="${F === k}">${l}</button>`).join('')}</div>
         <div class="els">${L.map(e => `<button class="el" type="button" data-pr-k="${e.k}"><span class="no" style="background:var(--t${e.c});color:var(--t${e.c}i)">${AR(e.k + 1)}</span><b>${esc(e.t)}</b><span class="w">${AR(e.w)}٪</span>
-          <span class="meta"><span>${AR(e.done)} من ${AR(e.ind.length)} مؤشرات، ${AR(e.files)} شاهد</span>${e.auto ? `<span class="src auto">تلقائي من: ${esc([...new Set(e.all.map(c => c.f.group || c.f.label))].join('، '))}</span>` : ''}</span>
+          <span class="meta"><span>${AR(e.done)} من ${AR(e.ind.length)} مؤشرات، ${e.field ? 'يُقاس ميدانيًا' : AR(e.files) + ' شاهد'}</span>${e.auto ? `<span class="src auto">تلقائي من: ${esc([...new Set(e.all.map(c => c.f.group || c.f.label))].join('، '))}</span>` : ''}</span>
           <span class="pg">${e.ind.map(x => `<i class="${x.done ? 'on' : ''}"></i>`).join('')}</span>${thumbs(t, e.shown, 6)}</button>`).join('') || '<div style="text-align:center;color:var(--mut);padding:18px">لا توجد عناصر هنا</div>'}</div>
       </div></div>
       ${upOn(t) ? `<div class="upw" id="prUp" hidden>${uploadCard(t)}</div>` : ''}</div>`;
@@ -333,11 +334,11 @@
     const f0 = e.all[0], next = Math.max(0, e.ind.findIndex(x => !x.done));
     const body = `<h4>سلالم التقدير</h4><div class="ind">${e.ind.map((x, j) => `<div class="ir2"><span>${AR(j + 1)}. ${esc(x.name)}</span>
         <span class="tog"><button type="button" class="y" data-pr-t="${j}:1" aria-pressed="${x.st === 1}">نفّذ</button><button type="button" class="n" data-pr-t="${j}:0" aria-pressed="${x.st === 0}">لم ينفّذ</button></span>
-        <span class="ev">${x.n ? thumbs(t, x.all, 5) + `<span>${AR(x.n)} شاهد</span>` : '<span>لا يوجد شاهد</span>'}${upBtn(k, j, '+ إرفاق شاهد', 'add')}${upList(k, j)}</span></div>`).join('')}</div>
+        ${e.field ? '' : `<span class="ev">${x.n ? thumbs(t, x.all, 5) + `<span>${AR(x.n)} شاهد</span>` : '<span>لا يوجد شاهد</span>'}${upBtn(k, j, '+ إرفاق شاهد', 'add')}${upList(k, j)}</span>`}</div>`).join('')}</div>
       ${togMsg ? `<p class="note2">${togMsg}</p>` : ''}
-      <h4>باركود شواهد المؤشرات</h4>
+      ${e.field ? '<p class="note2">يُقاس هذا العنصر ميدانيًا، ولا يحتاج إلى إرفاق شواهد.</p>' : `<h4>باركود شواهد المؤشرات</h4>
       ${e.ind.flatMap((x, j) => ((t.pq || {})[k + '.' + j] || []).map(q => `<div class="qrbox"><div class="qr" data-qr="${QR_BASE}${esc(q.q)}"></div><div><b>${AR(j + 1)}. ${esc(x.name)}</b><p>${q.l ? `مجلد «${esc(q.l)}»` : q.el ? 'مجلد العنصر، وفيه شواهد هذا المؤشر' : 'مجلد هذا المؤشر'} في OneDrive.</p><a href="${esc(q.u)}" target="_blank" rel="noopener" style="display:inline-block;padding:8px 0;color:#4a22c4;font-size:13.5px">فتح المجلد</a></div></div>`)).join('') || '<p class="note2">يظهر الباركود بعد التحديث القادم للمنصة.</p>'}
-      <div class="acts2">${upBtn(k, next, 'رفع شاهد لهذا العنصر', 'btn3')}<a class="btn3 gh" href="${esc(f0 ? f0.info.url : e.pfUrl || t.url)}" target="_blank" rel="noopener">فتح في OneDrive</a></div>`;
+      <div class="acts2">${upBtn(k, next, 'رفع شاهد لهذا العنصر', 'btn3')}<a class="btn3 gh" href="${esc(f0 ? f0.info.url : e.pfUrl || t.url)}" target="_blank" rel="noopener">فتح في OneDrive</a></div>`}`;
     openSheet(sheetHtml(AR(k + 1), esc(e.t), `الوزن ${AR(e.w)}٪، ${AR(e.done)} من ${AR(e.ind.length)} مؤشرات منفّذة`, `background:var(--t${e.c});color:var(--t${e.c}i)`, body), e.t);
     document.querySelectorAll('.pr-sh [data-qr]').forEach(drawQr);
   }
@@ -418,6 +419,6 @@
     if (e.target.closest('[data-pr-need]')) { F = 'need'; redraw(); document.querySelector('#prRoot .els')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   });
   // نموذج أ يفتح صفحات «التعريف بالمعلمة» نفسها من هنا (PR.profile(k)، ثم PR.PROFILE للعناوين)
-  { const s = document.createElement('script'); s.src = 'pcard.js?v=20261229c'; document.head.appendChild(s); }   // بطاقة الطباعة تُحمّل مسبقًا حتى تُفتح النافذة مع الضغطة
+  { const s = document.createElement('script'); s.src = 'pcard.js?v=20261229d'; document.head.appendChild(s); }   // بطاقة الطباعة تُحمّل مسبقًا حتى تُفتح النافذة مع الضغطة
   window.PR = { render, PROFILE, profile: async k => { await pfLoad(); openProfile(k); } };
 })();
