@@ -308,7 +308,8 @@
     thumbsFill(sh); sh.querySelector('[data-pr-x]').focus();
   }
   // نافذة العنصر كما في التصميم: سلالم التقدير (نفّذ / لم ينفّذ + الشواهد + «إرفاق شاهد»)، باركود العنصر، زرّا الرفع وOneDrive
-  const QR_BASE = 'https://learnixto-coder.github.io/wakeela-platform/#pr/e';
+  // 2026-12-29: باركود لكل مؤشر يفتح مجلده في OneDrive عبر الرابط القصير q/#<رمز> (t.pq من tools/pf_qr.js)
+  const QR_BASE = 'https://learnixto-coder.github.io/wakeela-platform/q/#';
   let openK = null, togMsg = '';
   // الرفع السريع لكل مؤشر (طلب المستخدمة 2026-11-12: «افتح المؤشر وارفع كل شاهد بصورة سريعة على حدة»): لكل المعلمات.
   // المؤشر الذي له مجلد بين مجلدات «ملفاتي» يُرفع إلى مجلده، وغيره إلى «سجل الأداء الوظيفي\NN - العنصر» باسم «م<j> - …» (tools/inbox.js).
@@ -332,7 +333,8 @@
         <span class="tog"><button type="button" class="y" data-pr-t="${j}:1" aria-pressed="${x.st === 1}">نفّذ</button><button type="button" class="n" data-pr-t="${j}:0" aria-pressed="${x.st === 0}">لم ينفّذ</button></span>
         <span class="ev">${x.n ? thumbs(t, x.all, 5) + `<span>${AR(x.n)} شاهد</span>` : '<span>لا يوجد شاهد</span>'}${upBtn(k, j, '+ إرفاق شاهد', 'add')}${upList(k, j)}</span></div>`).join('')}</div>
       ${togMsg ? `<p class="note2">${togMsg}</p>` : ''}
-      <div class="qrbox"><div class="qr" data-qr="${QR_BASE}${k + 1}"></div><div><b>باركود شواهد العنصر</b><p>يُطبع في ملفك الورقي، ومن يمسحه يرى كل شواهد «${esc(e.t)}».</p></div></div>
+      <h4>باركود شواهد المؤشرات</h4>
+      ${e.ind.flatMap((x, j) => ((t.pq || {})[k + '.' + j] || []).map(q => `<div class="qrbox"><div class="qr" data-qr="${QR_BASE}${esc(q.q)}"></div><div><b>${AR(j + 1)}. ${esc(x.name)}</b><p>${q.l ? `مجلد «${esc(q.l)}»` : q.el ? 'مجلد العنصر، وفيه شواهد هذا المؤشر' : 'مجلد هذا المؤشر'} في OneDrive.</p><a href="${esc(q.u)}" target="_blank" rel="noopener" style="display:inline-block;padding:8px 0;color:#4a22c4;font-size:13.5px">فتح المجلد</a></div></div>`)).join('') || '<p class="note2">يظهر الباركود بعد التحديث القادم للمنصة.</p>'}
       <div class="acts2">${upBtn(k, next, 'رفع شاهد لهذا العنصر', 'btn3')}<a class="btn3 gh" href="${esc(f0 ? f0.info.url : e.pfUrl || t.url)}" target="_blank" rel="noopener">فتح في OneDrive</a></div>`;
     openSheet(sheetHtml(AR(k + 1), esc(e.t), `الوزن ${AR(e.w)}٪، ${AR(e.done)} من ${AR(e.ind.length)} مؤشرات منفّذة`, `background:var(--t${e.c});color:var(--t${e.c}i)`, body), e.t);
     document.querySelectorAll('.pr-sh [data-qr]').forEach(drawQr);
