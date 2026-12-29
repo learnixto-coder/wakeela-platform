@@ -100,6 +100,7 @@
 @media (max-width:520px){.pr-sh .cvg{grid-template-columns:1fr}.pr-sh .cvf.w2{grid-column:auto}}
 .pr .bar1{grid-column:2/4;height:5px;border-radius:99px;background:#f0eef4;overflow:hidden;margin-top:4px}
 .pr .bar1 i{display:block;height:100%;border-radius:99px;background:var(--pri)}
+.pr .pcb{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;background:var(--wh);box-shadow:0 4px 18px rgba(36,37,44,.06);padding:14px 16px;font:inherit;color:inherit;text-align:start;cursor:pointer}.pr .pcb svg.i{width:26px;height:26px;color:var(--pri);flex:none}.pr .pcb b{display:block;font-weight:600;font-size:15px}.pr .pcb small{color:var(--mut);font-size:12.5px}.pr .pcb:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 .pr .none-t{color:#9a96a8}
 .pr .upw[hidden]{display:none}
 .pr .no,.pr-sh .no{grid-row:1/3;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
@@ -274,6 +275,7 @@
         <div class="top"><span class="ava">${esc(t.short.trim()[0] || '')}</span><div><small>مرحبًا</small><h2>أ. ${esc(t.short)}</h2></div><span class="yr">العام الدراسي ١٤٤٨هـ</span></div>
         <div class="hero"><div class="tx"><h3>${title}</h3><p class="sub">${AR(fullN)} من ${AR(E.length)} عناصر مكتملة الشواهد</p><button class="go" type="button" data-pr-need>عرض العناصر الناقصة</button></div>
           <div class="ring" style="--v:${score}"><b>${AR(score)}٪<small>من الأوزان</small></b></div></div>
+        ${t.pq ? `<button type="button" class="pcb" data-pr-card>${I('<path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z"/>')}<span><b>طباعة بطاقة الشواهد</b><small>العناصر الأحد عشر، ومقابل كل عنصر باركود شواهده</small></span></button>` : ''}
         <div><div class="h"><h3>التعريف بالمعلمة</h3><span class="c">${AR(PCARDS.length)}</span><span class="more">تُعبّأ مرة واحدة</span></div>
           <div class="scroll">${PCARDS.map(([k, l, p, c, fs]) => { const ok = k === 'cv' || k === 'certs' ? pfDone(k) : fs.some(f => PF && PF[f]);
             return `<button class="pc" type="button" data-pr-p="${k}" style="background:var(--t${c})"><span class="ic" style="color:var(--t${c}i)">${I(p)}</span><b>${l}</b><small>${ok ? '✓ مكتمل' : 'لم يُعبّأ بعد'}</small></button>`; }).join('')}</div></div>
@@ -412,8 +414,10 @@
     const k = e.target.closest('[data-pr-k]'); if (k) return openEl(+k.dataset.prK);
     const o = e.target.closest('[data-pr-o]'); if (o) return openOther(+o.dataset.prO);
     const s = e.target.closest('[data-pr-st]'); if (s) { F = s.dataset.prSt; return redraw(); }
+    if (e.target.closest('[data-pr-card]')) return window.PCARD && PCARD.open(me(), EL, QR_BASE);   // site/pcard.js
     if (e.target.closest('[data-pr-need]')) { F = 'need'; redraw(); document.querySelector('#prRoot .els')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   });
   // نموذج أ يفتح صفحات «التعريف بالمعلمة» نفسها من هنا (PR.profile(k)، ثم PR.PROFILE للعناوين)
+  { const s = document.createElement('script'); s.src = 'pcard.js?v=20261229a'; document.head.appendChild(s); }   // بطاقة الطباعة تُحمّل مسبقًا حتى تُفتح النافذة مع الضغطة
   window.PR = { render, PROFILE, profile: async k => { await pfLoad(); openProfile(k); } };
 })();
