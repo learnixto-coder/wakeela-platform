@@ -41,7 +41,7 @@ body{margin:0;background:#e8ebe9;font:8pt/1.4 Th,"Segoe UI",Tahoma,sans-serif;co
 h1,h2{margin:0;color:#0b3a4a;font-size:12.5pt;line-height:1.25;border-bottom:.6mm solid #2cc07b;padding:0 0 .5mm 8mm;margin-right:.5mm;display:inline-block}h2{margin:1mm .5mm 1mm 0}
 .inf{width:100%;border-collapse:separate;border-spacing:.7mm;font-size:9.5pt}.inf th{background:#2cc07b;color:#fff;width:15%;padding:.8mm}.inf td{background:#e9e9e9;width:35%;padding:.8mm 2mm;font-weight:700}
 .in{flex:none;width:100%;height:281mm;display:flex;flex-direction:column;transform-origin:top right}.in>*{flex:none}.in>h2{align-self:flex-start}.in>.el{flex:1 0 auto}.in>.el+.el{margin-top:1mm}.el .hd{height:6mm}.el{width:100%;border-collapse:separate;border-spacing:.35mm;table-layout:fixed}.el td,.el th{overflow-wrap:anywhere;padding:.45mm 1.4mm;vertical-align:middle;text-align:right;font-weight:400}
-.el .n,.el .k{background:#2cc07b;color:#fff;text-align:center;padding:.5mm}.el .n span,.el .k span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;line-height:1.35}.el .n{font-size:9.4pt;font-weight:700}
+.el .n,.el .k{background:#2cc07b;color:#fff;text-align:center;padding:.5mm}.el .n,.el .k{position:relative;height:1px}.el .n span,.el .k span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;overflow-wrap:normal;line-height:1.3}.el .n{font-size:10.4pt;font-weight:700}.el .k{font-size:8.4pt;font-weight:700}
 .el .d{background:#e9e9e9;padding-block:.8mm}.el .d p{margin:0 0 .3mm;font-weight:700}.el .d ul{margin:0;padding:0 5mm 0 0;list-style:none}.el .d li{position:relative}.el .d li:before{content:"";position:absolute;right:-3.4mm;top:.52em;width:1.3mm;height:1.3mm;background:#2cc07b;transform:rotate(45deg)}.el .s{position:relative;padding-right:6.6mm!important}.el .s i{position:absolute;right:1.2mm;top:50%;transform:translateY(-50%);width:4mm;height:4mm;line-height:4mm;border-radius:50%;background:#2cc07b;color:#fff;font:700 6.4pt/4mm Th,Tahoma,sans-serif;text-align:center}.el .s{background:#f4f4f4}.el.f .d{background:#f4f4f4}
 .el .q{background:#2cc07b;padding:1mm;vertical-align:middle}.el.g .q{background:#e9e9e9}.hd td{background:#2cc07b!important;color:#fff;text-align:center!important;font-weight:700!important;font-size:8.6pt}.hd td{overflow-wrap:normal;white-space:nowrap;padding-inline:0!important}.hd .e{background:none!important}
 .qs{display:flex;flex-wrap:wrap;gap:1mm;justify-content:center}.qi{width:27mm;background:#fff;border-radius:1mm;padding:.6mm;text-align:center;font-size:6.4pt;line-height:1.25;break-inside:avoid}.qi svg{display:block;width:17.5mm;height:17.5mm;margin:0 auto}.qi b{display:block}
@@ -54,8 +54,11 @@ h1,h2{margin:0;color:#0b3a4a;font-size:12.5pt;line-height:1.25;border-bottom:.6m
   function fitPages(w, max, min) {
     const B = w.document.body, L = [...w.document.querySelectorAll('.in')], over = n => n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1;
     L.forEach(n => n.style.cssText = '');
-    for (let z = max; z >= min; z -= .1) { B.style.fontSize = z.toFixed(1) + 'pt'; if (!L.some(over)) return; }
+    // العناوين العمودية: سطر واحد دائمًا، ويصغر خطها حتى لا يتجاوز ارتفاع خانتها
+    const names = () => w.document.querySelectorAll('.el .n span,.el .k span').forEach(s => { s.style.fontSize = ''; const room = s.parentNode.offsetHeight - 8; if (room > 0 && s.offsetWidth > room) s.style.fontSize = parseFloat(w.getComputedStyle(s).fontSize) * room / s.offsetWidth + 'px'; });
+    for (let z = max; z >= min; z -= .1) { B.style.fontSize = z.toFixed(1) + 'pt'; if (!L.some(over)) return names(); }
     L.forEach(n => { const h = parseFloat(w.getComputedStyle(n).height); for (let k = 1; over(n) && k > .5; k -= .02) Object.assign(n.style, { width: 100 / k + '%', height: h / k + 'px', transform: `scale(${k})` }); });
+    names();
   }
   // ===== «بطاقة شواهد الأداء رقم ٢» (2026-12-30): تصميم «بطاقة شواهد الأداء الوظيفي - تصميم مقترح.pdf» في ٧ صفحات، مع الباركود والمؤشرات
   const CSS2 = `@page{size:A4;margin:0}html{-webkit-text-size-adjust:none;text-size-adjust:none}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
