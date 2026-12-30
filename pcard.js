@@ -46,25 +46,30 @@ h1,h2{margin:0;color:#0b3a4a;font-size:12.5pt;line-height:1.25;border-bottom:.6m
 .el .q{background:#2cc07b;padding:1mm;vertical-align:middle}.el.g .q{background:#e9e9e9}.hd td{background:#2cc07b!important;color:#fff;text-align:center!important;font-weight:700!important;font-size:8.6pt}.hd .e{background:none!important}
 .qs{display:flex;flex-wrap:wrap;gap:1mm;justify-content:center}.qi{width:27mm;background:#fff;border-radius:1mm;padding:.6mm;text-align:center;font-size:6.4pt;line-height:1.25;break-inside:avoid}.qi svg{display:block;width:17.5mm;height:17.5mm;margin:0 auto}.qi b{display:block}
 .qs.m{gap:.8mm}.qs.m .qi{width:18.1mm;padding:.5mm .3mm;font-size:6pt}.qs.m .qi svg{width:17mm;height:17mm}
-@media print{.bar{display:none}body{background:#fff}.pg{margin:0;break-after:page}.pg:last-child{break-after:auto}}`;
+.eq{background:#fff;border-radius:1mm;padding:1mm 1.5mm;text-align:center;font-size:7.4pt;line-height:1.3}.eq svg{display:block;width:25mm;height:25mm;margin:0 auto .6mm}.eq>b{display:block;font-size:8pt}.eq ol{margin:.5mm 0 0;padding:0 4mm 0 0;text-align:right;list-style:arabic-indic}
+[contenteditable]:hover,[contenteditable]:focus{outline:.4mm dashed #2a86bd}
+@media print{[contenteditable]{outline:0!important}.bar{display:none}body{background:#fff}.pg{margin:0;break-after:page}.pg:last-child{break-after:auto}}`;
 
-  async function open(t, EL, base) {
+  async function open(t, EL, base, cv = {}, head = '') {
     const w = window.open('', '_blank');   // مباشرة مع الضغطة حتى لا يمنعها المتصفح
     if (!w) return alert('اسمحي بالنوافذ المنبثقة للمنصة ثم اضغطي الزر مرة أخرى');
     w.document.write('<meta charset="utf-8"><p dir="rtl" style="font:18px Tahoma;padding:30px">جارٍ تجهيز البطاقة…</p>');
     const svg = async tok => { const d = document.createElement('div'); d.dataset.qr = base + tok; await drawQr(d); if (!d.querySelector('svg')) throw 0; return d.innerHTML; };
     try {
-      const Q = await Promise.all(EL.map(async (e, k) => e.field ? '<b style="font-size:9.5pt;text-align:center">يُقاس ميدانيًا</b>' : (await Promise.all((e.ord || e.ind.map((_, j) => j)).map((j, i) => [e.ind[j].split('، وتشمل')[0], j, i]).map(([n, j, i]) => Promise.all(((t.pq || {})[k + '.' + j] || []).map(async q =>
-        `<div class="qi">${await svg(q.q)}<b>${AR(i + 1)}. ${esc(n)}</b>${q.l ? `(${esc(q.l)})` : ''}</div>`))))).flat().join('')));
+      // 2026-12-30: باركود واحد لكل عنصر يفتح مجلد شواهده (t.pq.E<k> من tools/pf_qr.js)، وتحته مؤشراته
+      const Q = await Promise.all(EL.map(async (e, k) => { const L = (e.ord || e.ind.map((_, j) => j)).map(j => `<li>${esc(e.ind[j])}</li>`).join('');
+        if (e.field) return `<div class="eq"><b>يُقاس ميدانيًا</b><ol>${L}</ol></div>`;
+        return `<div class="eq"><div class="qb" data-k="${k}">${await svg(t.pq['E' + k][0].q)}</div><b>${AR(k + 1)}. ${esc(NAME[k] || e.t)}</b><ol>${L}</ol></div>`; }));
       const el = k => { const [d, li, end, s] = C[k], e = EL[k];
         return `<table class="el${(k < 4 ? k % 2 === 0 : k % 2) ? ' g' : ''}${PAGES.some(p => p[0] === k) ? ' f' : ''}"><colgroup><col style="width:11mm"><col style="width:7mm"><col><col style="width:58mm"></colgroup>${PAGES.some(p => p[0] === k) ? '<tr class="hd"><td>العنصر</td><td class="e" colspan="2"></td><td>الشواهد</td></tr>' : ''}
-          <tr><th class="n" rowspan="6"><span>${esc(NAME[k] || e.t)} (${AR(e.w)}٪)</span></th><th class="k"><span>التفسير</span></th><td class="d"><p${li.length ? '' : ' style="font-weight:400"'}>${d}</p>${li.length ? `<ul>${li.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${end}</td><td class="q" rowspan="6"><div class="qs${[3, 5].includes(Q[k].split('class="qi"').length - 1) ? ' m' : ''}">${Q[k]}</div></td></tr>
+          <tr><th class="n" rowspan="6"><span>${esc(NAME[k] || e.t)} (${AR(e.w)}٪)</span></th><th class="k"><span>التفسير</span></th><td class="d"><p${li.length ? '' : ' style="font-weight:400"'}>${d}</p>${li.length ? `<ul>${li.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${end}</td><td class="q" rowspan="6">${Q[k]}</td></tr>
           ${s.map((x, i) => `<tr>${i ? '' : '<th class="k" rowspan="5"><span>سلالم التقدير</span></th>'}<td class="s"><i>${AR(i + 1)}</i>${x}</td></tr>`).join('')}</table>`; };
+      const ed = v => `<td contenteditable="true">${esc(v || '')}</td>`;   // من السيرة الذاتية، وتُكتب باليد قبل الطباعة إن كانت فارغة
       const nm = t.name.replace(/\s+/g, ' ').trim();
       const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><base href="${esc(location.href.split('#')[0])}"><title>بطاقة شواهد الأداء الوظيفي - ${esc(nm)}</title><style>${CSS}</style></head><body>
-        <div class="bar"><button type="button" onclick="print()">طباعة أو حفظ PDF</button><span>الورق A4 عمودي، والمقياس ١٠٠٪ حتى يُقرأ الباركود بوضوح</span></div>
+        <div class="bar"><button type="button" onclick="print()">طباعة أو حفظ PDF</button><span>الورق A4 عمودي، والمقياس ١٠٠٪. التخصص والمؤهل والمسمى: اضغطي على الخانة في الجدول الأعلى واكتبي قبل الطباعة</span></div>
         ${PAGES.map((p, i) => `<section class="pg">${i ? '' : `<div class="top"><h1>البيانات الأساسية</h1><img src="moe-logo.png" alt="وزارة التعليم"></div>
-          <table class="inf"><tr><th>المدرسة</th><td>المتوسطة الحادية والعشرون</td><th>المرحلة</th><td>المتوسطة</td></tr><tr><th>اسم المعلمة</th><td>${esc(nm)}</td><th>العام الدراسي</th><td>١٤٤٨هـ</td></tr></table><h2>عناصر تقييم أداء معلم</h2>`}${p.map(el).join('')}</section>`).join('')}</body></html>`;
+          <table class="inf"><tr><th>المدرسة</th><td>المتوسطة الحادية والعشرون</td><th>المرحلة</th><td>المتوسطة</td></tr><tr><th>اسم المعلمة</th><td>${esc(nm)}</td><th>العام الدراسي</th><td>١٤٤٨هـ</td></tr><tr><th>التخصص</th>${ed(cv.major)}<th>المؤهل</th>${ed(cv.qual)}</tr><tr><th>المسمى الوظيفي</th>${ed(cv.title)}<th>مديرة المدرسة</th>${ed(head)}</tr></table><h2>عناصر تقييم أداء معلم</h2>`}${p.map(el).join('')}</section>`).join('')}</body></html>`;
       w.document.open(); w.document.write(html); w.document.close();
       // ٣ صفحات دائمًا: أكبر خط واحد تتسع به الصفحات الثلاث على هذا الجهاز
       const fit = () => { const B = w.document.body, over = () => [...w.document.querySelectorAll('.pg')].some(p => { const r = p.getBoundingClientRect(), mm = r.width / 210; return p.lastElementChild.getBoundingClientRect().bottom > r.bottom - 7.5 * mm; });
