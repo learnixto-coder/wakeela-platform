@@ -31,7 +31,8 @@
   // مسميات العناصر كما في النموذج (تختلف قليلًا عن pr.js)
   const NAME = { 3: 'التنوع في استراتيجيات التدريس', 6: 'توظيف تقنيات ووسائل التعلم المناسبة' };
   const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-  const CSS = `@page{size:A4;margin:0}html{-webkit-text-size-adjust:none;text-size-adjust:none}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  const CSS = `.qa{display:block;color:#0b5a3a;font-weight:700;text-align:center;text-decoration:none}
+@page{size:A4;margin:0}html{-webkit-text-size-adjust:none;text-size-adjust:none}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @font-face{font-family:Th;font-weight:400;src:url(fonts/thmanyahsans-Regular.woff2)}@font-face{font-family:Th;font-weight:700;src:url(fonts/thmanyahsans-Bold.woff2)}
 body{margin:0;background:#e8ebe9;font:8pt/1.4 Th,"Segoe UI",Tahoma,sans-serif;color:#111}
 .bar{position:sticky;top:0;z-index:2;background:#fff;padding:10px;text-align:center;font-size:14px;border-bottom:1px solid #cfd6d2}.bar button{border:0;border-radius:10px;background:#157a4c;color:#fff;font:700 15px Th,Tahoma,sans-serif;padding:11px 24px;cursor:pointer}.bar span{display:block;margin-top:6px;color:#4c5751}
@@ -80,6 +81,7 @@ body{margin:0;background:#e8ebe9;font:10pt/1.45 Th,"Segoe UI",Tahoma,sans-serif;
 .s2{border-right:.35mm solid #0d4a45;padding:2.5mm 4mm 3mm;display:flex;flex-direction:column;min-width:0}.s2 h3{margin:0 0 1mm;font-size:13pt;color:#0d4a45}
 .n2{flex:1 0 auto;display:flex;flex-wrap:wrap;gap:2mm;align-items:baseline;align-content:flex-end;border-bottom:.3mm solid #7fa39b;padding:1.5mm 0 1mm;min-height:8mm}.n2 b{color:#157a58;flex:none}.n2 span{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
 .q2{flex:none;margin-top:3mm;text-align:center;font-size:8.5pt;line-height:1.35;color:#44534f}.q2 svg{display:block;width:29mm;height:29mm;margin:0 auto 1mm}.q2.fd{border:.3mm dashed #157a58;border-radius:2mm;padding:4mm 2mm;font-size:11pt;font-weight:700;color:#0d4a45}
+.q2 a{display:block;color:#0d4a45;font-weight:700;font-size:10pt;text-decoration:none}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:7mm 10mm;padding-top:6mm}.sg div{display:flex;gap:3mm;color:#0d4a45;font-weight:700;font-size:11pt}.sg div:after{content:"";flex:1;border-bottom:.35mm solid #7fa39b}
 [contenteditable]:hover,[contenteditable]:focus{outline:.4mm dashed #2a86bd}
 @media print{[contenteditable]{outline:0!important}.bar{display:none}body{background:#fff}.pg{margin:0;break-after:page}.pg:last-child{break-after:auto}}`;
@@ -90,7 +92,7 @@ body{margin:0;background:#e8ebe9;font:10pt/1.45 Th,"Segoe UI",Tahoma,sans-serif;
     const svg = async tok => { const d = document.createElement('div'); d.dataset.qr = base + tok; await drawQr(d); if (!d.querySelector('svg')) throw 0; return d.innerHTML; };
     try {
       const ed = v => `<span contenteditable="true">${esc(v || '')}</span>`, nm = t.name.replace(/\s+/g, ' ').trim(), ttl = k => esc(NAME[k] || EL[k].t), five = [1, 2, 3, 4, 5];
-      const Q = await Promise.all(EL.map(async (e, k) => e.field ? '<div class="q2 fd">يُقاس ميدانيًا</div>' : `<div class="q2">${await svg(t.pq['E' + k][0].q)}امسحي الرمز لفتح مجلد شواهد العنصر</div>`));
+      const Q = await Promise.all(EL.map(async (e, k) => e.field ? '<div class="q2 fd">يُقاس ميدانيًا</div>' : `<div class="q2"><a href="${esc(base + t.pq['E' + k][0].q)}" target="_blank" rel="noopener">${await svg(t.pq['E' + k][0].q)}<u>رابط شواهد العنصر</u></a>امسحي الباركود أو اضغطي الرابط</div>`));
       const el = k => { const [d, li, end, L] = C[k], e = EL[k];
         return `<div class="c${k === 10 ? ' last' : ''}"><div class="h2"><i>${AR(k + 1)}</i>${ttl(k)}<small>الوزن <b>${AR(e.w)}٪</b></small></div><div class="g2"><div class="a2"><div class="ds"><p>${d}</p>${li.length || end ? `<ul>${li.map(x => `<li>${x}</li>`).join('')}${end ? `<li>${end}</li>` : ''}</ul>` : ''}</div>${L.map((x, i) => `<div class="l2"><span class="o">${AR(i + 1)}</span><p>${x}</p></div>`).join('')}</div>
           <div class="s2"><h3>${e.field ? 'المؤشرات' : 'الشواهد'}</h3>${(e.ord || e.ind.map((_, j) => j)).map((j, i) => `<div class="n2"><b>${AR(i + 1)}</b><span>${esc(e.ind[j])}</span></div>`).join('')}${Q[k]}</div></div></div>`; };
@@ -117,7 +119,7 @@ body{margin:0;background:#e8ebe9;font:10pt/1.45 Th,"Segoe UI",Tahoma,sans-serif;
       // 2026-12-30: باركود واحد لكل عنصر يفتح مجلد شواهده (t.pq.E<k> من tools/pf_qr.js)، وتحته مؤشراته
       const Q = await Promise.all(EL.map(async (e, k) => { const L = (e.ord || e.ind.map((_, j) => j)).map(j => `<li>${esc(e.ind[j])}</li>`).join('');
         if (e.field) return `<div class="eq"><b>يُقاس ميدانيًا</b><ol>${L}</ol></div>`;
-        return `<div class="eq"><div class="qb" data-k="${k}">${await svg(t.pq['E' + k][0].q)}</div><b>${AR(k + 1)}. ${esc(NAME[k] || e.t)}</b><ol>${L}</ol></div>`; }));
+        return `<div class="eq"><a class="qa" href="${esc(base + t.pq['E' + k][0].q)}" target="_blank" rel="noopener"><div class="qb" data-k="${k}">${await svg(t.pq['E' + k][0].q)}</div><u>رابط الشواهد</u></a><b>${AR(k + 1)}. ${esc(NAME[k] || e.t)}</b><ol>${L}</ol></div>`; }));
       const el = k => { const [d, li, end, s] = C[k], e = EL[k];
         return `<table class="el${(k < 4 ? k % 2 === 0 : k % 2) ? ' g' : ''}${PAGES.some(p => p[0] === k) ? ' f' : ''}"><colgroup><col style="width:11mm"><col style="width:7mm"><col><col style="width:58mm"></colgroup>${PAGES.some(p => p[0] === k) ? '<tr class="hd"><td>العنصر</td><td class="e" colspan="2"></td><td>الشواهد</td></tr>' : ''}
           <tr><th class="n" rowspan="6"><span>${esc(NAME[k] || e.t)} (${AR(e.w)}٪)</span></th><th class="k"><span>التفسير</span></th><td class="d"><p${li.length ? '' : ' style="font-weight:400"'}>${d}</p>${li.length ? `<ul>${li.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${end}</td><td class="q" rowspan="6">${Q[k]}</td></tr>

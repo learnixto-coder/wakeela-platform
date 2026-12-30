@@ -500,6 +500,7 @@ header.top{background:rgba(255,255,255,.86);color:var(--ink);backdrop-filter:sat
 .logo-img{display:block;width:110px;height:auto;margin:0 auto 10px}
 .top-logo{width:42px;height:auto;flex:none}
 </style>
+<script src="od.js?v=20261230a" defer></script>
 </head>
 <body>
 
@@ -1007,7 +1008,7 @@ function teacher(i) {
       ${c.info.files.length && (D.kind === 'teacher' || ADM_THUMBS) ? `<div class="fth">${c.info.files.slice(0, 20).map(x => `<span class="th-i" role="button" tabindex="0" data-n="${esc(t.name)}" data-url="${esc(c.info.url ? wFileUrl(c.info.url, x.n.split(' / ').join('/')) : '')}" data-key="${esc(t.name + '|' + c.f.key + '|' + x.n)}" data-x="${esc(x.x || '')}">${seenMark(t.name + '|' + c.f.key + '|' + x.n)}</span>`).join('')}</div>` : ''}</div>${chip(c.s)}</summary>
       ${c.info.parentLoose ? `<div class="pad warn" style="padding-bottom:0">${nf(c.info.parentLoose)} ملف في «${esc(c.f.group)}» غير موزّع على المجلدات الفرعية</div>` : ''}
       ${c.info.files.length ? `<ul class="files">${c.info.files.map(x => D.kind === 'teacher' ? fileLi(x) : fileLi(x, t.name + '|' + c.f.key + '|' + x.n, c.info.url ? wFileUrl(c.info.url, x.n.split(' / ').join('/')) : '')).join('')}</ul>` : '<div class="empty">المجلد فارغ</div>'}
-      <div class="acts">${D.kind === 'teacher' && upOn(t) ? `<button class="btn sm" data-attach="f:${c.f.i}">إرفاق ملفات هنا</button>` : ''}<a class="btn sm ghost" href="${esc(c.info.url)}" target="_blank" rel="noopener">فتح المجلد في OneDrive</a></div></details>`;
+      <div class="acts">${D.kind === 'teacher' && upOn(t) ? `<button class="btn sm" data-attach="f:${c.f.i}">إرفاق ملفات هنا</button>` : ''}<a class="btn sm ghost" href="${esc(c.info.url)}" target="_blank" rel="noopener">فتح المجلد في OneDrive</a>${((t.pq || {})['F:' + c.f.key] || []).map(q => `<button type="button" class="btn sm ghost" data-fqr="${esc(q.q)}" data-fqt="${esc(c.f.label)}">باركود المجلد</button>`).join('')}</div></details>`;
   }).join('');
   if (D.kind === 'teacher') return teacherDash(t, folds);
   return `<button class="back" data-go="teachers">→ المعلمات</button>
@@ -1381,7 +1382,7 @@ const prBOn = () => prOn() && /ابتسام.*الشهري|كرزي[ةه].*عسي
 let prLoad = null, paLoad = null;
 function paPage() {
   if (window.PA) return PA.render();
-  paLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pa.js?v=20261112g'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
+  paLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pa.js?v=20261230a'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
     .then(() => route(), () => { paLoad = null; });
   return '<div class="card pad"><p class="muted" style="margin:0">جارٍ التحميل…</p></div>';
 }
@@ -1411,7 +1412,7 @@ function p3Page() {
 }
 function prPage() {
   if (window.PR) return PR.render();
-  prLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pr.js?v=20261230e'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
+  prLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pr.js?v=20261230g'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
     .then(() => route(), () => { prLoad = null; });
   return '<div class="card pad"><p class="muted" style="margin:0">جارٍ التحميل…</p></div>';
 }

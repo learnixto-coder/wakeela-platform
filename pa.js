@@ -148,7 +148,7 @@
     sh.innerHTML = `<div class="sh-h"><div><span class="rule"></span><h2>${esc(c.f.label)}</h2><p>${gr.g}، ${AR(c.info.count)} ${fileW(c.info.count)}، المطلوب ${AR(c.f.min)}، ${S_LABEL[c.s]}</p></div><button class="x" data-pa-x aria-label="إغلاق">✕</button></div>
       <div class="b">${files.length ? thumbs(t, { ...c, info: { ...c.info, files } }, 40) + `<ul class="fl">${files.map(x => `<li><span class="e">${esc(x.x || '—')}</span><span class="n">${esc(x.n)}</span><span class="d">${HJ(x.d)}</span></li>`).join('')}</ul>`
         : '<div class="emp">لا توجد ملفات بعد</div>'}
-      <div class="acts">${upOn(t) && D.inbox ? `<button class="btn2" data-pa-up="f:${c.f.i}">رفع ملف هنا</button>` : ''}<a class="btn2 gh" href="${esc(c.info.url)}" target="_blank" rel="noopener">فتح في OneDrive</a></div></div>`;
+      <div class="acts">${upOn(t) && D.inbox ? `<button class="btn2" data-pa-up="f:${c.f.i}">رفع ملف هنا</button>` : ''}<a class="btn2 gh" href="${esc(c.info.url)}" target="_blank" rel="noopener">فتح في OneDrive</a>${((t.pq || {})['F:' + c.f.key] || []).map(q => `<button type="button" class="btn2 gh" data-fqr="${esc(q.q)}" data-fqt="${esc(c.f.label)}">باركود المجلد</button>`).join('')}</div></div>`;
     bd.addEventListener('click', closeSheet);
     document.body.append(bd, sh);
     thumbsFill(sh);

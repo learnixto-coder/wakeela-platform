@@ -340,7 +340,7 @@
         ${e.field ? '' : `<span class="ev">${x.n ? thumbs(t, x.all, 5) + `<span>${AR(x.n)} شاهد</span>` : '<span>لا يوجد شاهد</span>'}${upBtn(k, j, '+ إرفاق شاهد', 'add')}${upList(k, j)}</span>`}</div>`).join('')}</div>
       ${togMsg ? `<p class="note2">${togMsg}</p>` : ''}
       ${e.field ? '<p class="note2">يُقاس هذا العنصر ميدانيًا، ولا يحتاج إلى إرفاق شواهد.</p>' : `<h4>باركود شواهد المؤشرات</h4>
-      ${ORD(e).map((j, i) => [e.ind[j], j, i]).flatMap(([x, j, i]) => ((t.pq || {})[k + '.' + j] || []).map(q => `<div class="qrbox"><div class="qr" data-qr="${QR_BASE}${esc(q.q)}"></div><div><b>${AR(i + 1)}. ${esc(x.name)}</b><p>${q.l ? `مجلد «${esc(q.l)}»` : q.el ? 'مجلد العنصر، وفيه شواهد هذا المؤشر' : 'مجلد هذا المؤشر'} في OneDrive.</p><a href="${esc(q.u)}" target="_blank" rel="noopener" style="display:inline-block;padding:8px 0;color:#4a22c4;font-size:13.5px">فتح المجلد</a></div></div>`)).join('') || '<p class="note2">يظهر الباركود بعد التحديث القادم للمنصة.</p>'}
+      ${ORD(e).map((j, i) => [e.ind[j], j, i]).flatMap(([x, j, i]) => ((t.pq || {})[k + '.' + j] || []).map(q => `<div class="qrbox"><div class="qr" data-qr="${QR_BASE}${esc(q.q)}"></div><div><b>${AR(i + 1)}. ${esc(x.name)}</b><p>${q.l ? `مجلد «${esc(q.l)}»` : q.el ? 'مجلد العنصر، وفيه شواهد هذا المؤشر' : 'مجلد هذا المؤشر'}، وتظهر ملفاته بعد كتابة الرمز.</p><a href="${esc(q.u)}" target="_blank" rel="noopener" style="display:inline-block;padding:8px 0;color:#4a22c4;font-size:13.5px">فتح المجلد</a></div></div>`)).join('') || '<p class="note2">يظهر الباركود بعد التحديث القادم للمنصة.</p>'}
       <div class="acts2">${upBtn(k, next, 'رفع شاهد لهذا العنصر', 'btn3')}<a class="btn3 gh" href="${esc(f0 ? f0.info.url : e.pfUrl || t.url)}" target="_blank" rel="noopener">فتح في OneDrive</a></div>`}`;
     openSheet(sheetHtml(AR(k + 1), esc(e.t), `الوزن ${AR(e.w)}٪، ${AR(e.done)} من ${AR(e.nInd)} مؤشرات منفّذة`, `background:var(--t${e.c});color:var(--t${e.c}i)`, body), e.t);
     document.querySelectorAll('.pr-sh [data-qr]').forEach(drawQr);
@@ -423,6 +423,6 @@
     if (e.target.closest('[data-pr-need]')) { F = 'need'; redraw(); document.querySelector('#prRoot .els')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   });
   // نموذج أ يفتح صفحات «التعريف بالمعلمة» نفسها من هنا (PR.profile(k)، ثم PR.PROFILE للعناوين)
-  { const s = document.createElement('script'); s.src = 'pcard.js?v=20261230d'; document.head.appendChild(s); }   // بطاقة الطباعة تُحمّل مسبقًا حتى تُفتح النافذة مع الضغطة
+  { const s = document.createElement('script'); s.src = 'pcard.js?v=20261230f'; document.head.appendChild(s); }   // بطاقة الطباعة تُحمّل مسبقًا حتى تُفتح النافذة مع الضغطة
   window.PR = { render, PROFILE, profile: async k => { await pfLoad(); openProfile(k); } };
 })();
