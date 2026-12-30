@@ -31,24 +31,79 @@
   // مسميات العناصر كما في النموذج (تختلف قليلًا عن pr.js)
   const NAME = { 3: 'التنوع في استراتيجيات التدريس', 6: 'توظيف تقنيات ووسائل التعلم المناسبة' };
   const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-  const CSS = `@page{size:A4;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  const CSS = `@page{size:A4;margin:0}html{-webkit-text-size-adjust:none;text-size-adjust:none}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @font-face{font-family:Th;font-weight:400;src:url(fonts/thmanyahsans-Regular.woff2)}@font-face{font-family:Th;font-weight:700;src:url(fonts/thmanyahsans-Bold.woff2)}
 body{margin:0;background:#e8ebe9;font:8pt/1.4 Th,"Segoe UI",Tahoma,sans-serif;color:#111}
 .bar{position:sticky;top:0;z-index:2;background:#fff;padding:10px;text-align:center;font-size:14px;border-bottom:1px solid #cfd6d2}.bar button{border:0;border-radius:10px;background:#157a4c;color:#fff;font:700 15px Th,Tahoma,sans-serif;padding:11px 24px;cursor:pointer}.bar span{display:block;margin-top:6px;color:#4c5751}
 .pg{position:relative;display:flex;flex-direction:column;width:210mm;height:296mm;margin:12px auto;background:#fff;padding:7mm 7mm 8mm;overflow:hidden}.pg:before{content:"";position:absolute;inset:4.5mm;border:.3mm solid #222;pointer-events:none}
 .pg:after{content:"";position:absolute;inset:auto 0 0 0;height:3mm;background:linear-gradient(to left,#4cb87c,#2a86bd)}
 .top{display:flex;justify-content:space-between;align-items:center;height:13mm}.top img{height:13mm}
-h1,h2{margin:0;color:#0b3a4a;font-size:12.5pt;line-height:1.25;border-bottom:.6mm solid #2cc07b;padding:0 1mm .5mm 8mm;display:inline-block}h2{margin:1mm 0 1mm}
+h1,h2{margin:0;color:#0b3a4a;font-size:12.5pt;line-height:1.25;border-bottom:.6mm solid #2cc07b;padding:0 0 .5mm 8mm;margin-right:.5mm;display:inline-block}h2{margin:1mm .5mm 1mm 0}
 .inf{width:100%;border-collapse:separate;border-spacing:.7mm;font-size:9.5pt}.inf th{background:#2cc07b;color:#fff;width:15%;padding:.8mm}.inf td{background:#e9e9e9;width:35%;padding:.8mm 2mm;font-weight:700}
-.pg>*{flex:none}.pg>h2{align-self:flex-start}.pg>.el{flex:1 0 auto}.pg>.el+.el{margin-top:1mm}.el .hd{height:6mm}.el{width:100%;border-collapse:separate;border-spacing:.35mm;table-layout:fixed}.el td,.el th{padding:.45mm 1.4mm;vertical-align:middle;text-align:right;font-weight:400}
+.in{flex:none;width:100%;height:281mm;display:flex;flex-direction:column;transform-origin:top right}.in>*{flex:none}.in>h2{align-self:flex-start}.in>.el{flex:1 0 auto}.in>.el+.el{margin-top:1mm}.el .hd{height:6mm}.el{width:100%;border-collapse:separate;border-spacing:.35mm;table-layout:fixed}.el td,.el th{overflow-wrap:anywhere;padding:.45mm 1.4mm;vertical-align:middle;text-align:right;font-weight:400}
 .el .n,.el .k{background:#2cc07b;color:#fff;text-align:center;padding:.5mm}.el .n span,.el .k span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;line-height:1.35}.el .n{font-size:9.4pt;font-weight:700}
 .el .d{background:#e9e9e9;padding-block:.8mm}.el .d p{margin:0 0 .3mm;font-weight:700}.el .d ul{margin:0;padding:0 5mm 0 0;list-style:none}.el .d li{position:relative}.el .d li:before{content:"";position:absolute;right:-3.4mm;top:.52em;width:1.3mm;height:1.3mm;background:#2cc07b;transform:rotate(45deg)}.el .s{position:relative;padding-right:6.6mm!important}.el .s i{position:absolute;right:1.2mm;top:50%;transform:translateY(-50%);width:4mm;height:4mm;line-height:4mm;border-radius:50%;background:#2cc07b;color:#fff;font:700 6.4pt/4mm Th,Tahoma,sans-serif;text-align:center}.el .s{background:#f4f4f4}.el.f .d{background:#f4f4f4}
-.el .q{background:#2cc07b;padding:1mm;vertical-align:middle}.el.g .q{background:#e9e9e9}.hd td{background:#2cc07b!important;color:#fff;text-align:center!important;font-weight:700!important;font-size:8.6pt}.hd .e{background:none!important}
+.el .q{background:#2cc07b;padding:1mm;vertical-align:middle}.el.g .q{background:#e9e9e9}.hd td{background:#2cc07b!important;color:#fff;text-align:center!important;font-weight:700!important;font-size:8.6pt}.hd td{overflow-wrap:normal;white-space:nowrap;padding-inline:0!important}.hd .e{background:none!important}
 .qs{display:flex;flex-wrap:wrap;gap:1mm;justify-content:center}.qi{width:27mm;background:#fff;border-radius:1mm;padding:.6mm;text-align:center;font-size:6.4pt;line-height:1.25;break-inside:avoid}.qi svg{display:block;width:17.5mm;height:17.5mm;margin:0 auto}.qi b{display:block}
 .qs.m{gap:.8mm}.qs.m .qi{width:18.1mm;padding:.5mm .3mm;font-size:6pt}.qs.m .qi svg{width:17mm;height:17mm}
 .eq{background:#fff;border-radius:1mm;padding:1mm 1.5mm;text-align:center;font-size:7.4pt;line-height:1.3}.eq svg{display:block;width:25mm;height:25mm;margin:0 auto .6mm}.eq>b{display:block;font-size:8pt}.eq ol{margin:.5mm 0 0;padding:0 4mm 0 0;text-align:right;list-style:arabic-indic}
 [contenteditable]:hover,[contenteditable]:focus{outline:.4mm dashed #2a86bd}
 @media print{[contenteditable]{outline:0!important}.bar{display:none}body{background:#fff}.pg{margin:0;break-after:page}.pg:last-child{break-after:auto}}`;
+
+  // أكبر خط يتّسع، ثم تصغير الصفحة كاملة إن فرض المتصفح أو الجوال خطًا أكبر: لا يخرج نص عن إطاره (2026-12-30)
+  function fitPages(w, max, min) {
+    const B = w.document.body, L = [...w.document.querySelectorAll('.in')], over = n => n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1;
+    L.forEach(n => n.style.cssText = '');
+    for (let z = max; z >= min; z -= .1) { B.style.fontSize = z.toFixed(1) + 'pt'; if (!L.some(over)) return; }
+    L.forEach(n => { const h = parseFloat(w.getComputedStyle(n).height); for (let k = 1; over(n) && k > .5; k -= .02) Object.assign(n.style, { width: 100 / k + '%', height: h / k + 'px', transform: `scale(${k})` }); });
+  }
+  // ===== «بطاقة شواهد الأداء رقم ٢» (2026-12-30): تصميم «بطاقة شواهد الأداء الوظيفي - تصميم مقترح.pdf» في ٧ صفحات، مع الباركود والمؤشرات
+  const CSS2 = `@page{size:A4;margin:0}html{-webkit-text-size-adjust:none;text-size-adjust:none}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@font-face{font-family:Th;font-weight:400;src:url(fonts/thmanyahsans-Regular.woff2)}@font-face{font-family:Th;font-weight:700;src:url(fonts/thmanyahsans-Bold.woff2)}
+body{margin:0;background:#e8ebe9;font:10pt/1.45 Th,"Segoe UI",Tahoma,sans-serif;color:#22302d}
+.bar{position:sticky;top:0;z-index:2;background:#fff;padding:10px;text-align:center;font-size:14px;border-bottom:1px solid #cfd6d2}.bar button{border:0;border-radius:10px;background:#0d4a45;color:#fff;font:700 15px Th,Tahoma,sans-serif;padding:11px 24px;cursor:pointer}.bar span{display:block;margin-top:6px;color:#4c5751}
+.pg{position:relative;width:210mm;height:296mm;margin:12px auto;background:#fff;padding:11mm 12mm 0;overflow:hidden}
+.in{width:100%;height:268mm;display:flex;flex-direction:column;gap:5mm;transform-origin:top right}
+.ft{position:absolute;inset:auto 12mm 6mm;display:flex;justify-content:space-between;font-size:8.5pt;color:#53625e}
+.t2{display:flex;justify-content:space-between;align-items:flex-start}.t2 h1{margin:0;font-size:25pt;line-height:1.35;color:#0d4a45}.t2 img{height:21mm}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:4mm 8mm;margin:2mm 0}.f2 div{display:flex;gap:3mm;align-items:flex-end;min-width:0}.f2 b{flex:none;color:#0d4a45;font-size:11pt}.f2 span{flex:1;min-width:0;border-bottom:.35mm solid #7fa39b;padding:0 1mm .6mm;min-height:7mm;font-size:11pt;overflow-wrap:anywhere}
+.sm{width:100%;border-collapse:collapse;font-size:11pt}.sm th{background:#0d4a45;color:#fff;padding:2.6mm 3mm;text-align:center}.sm th:nth-child(2),.sm td:nth-child(2){text-align:right}.sm td{border-bottom:.3mm solid #c9d8d4;padding:2.5mm 3mm;text-align:center}.sm td:nth-child(2){font-weight:700}.sm td:first-child{color:#157a58;font-weight:700;font-size:13pt}
+.lv{display:flex;gap:2.4mm;justify-content:center}.o{flex:none;width:7mm;height:7mm;border:.3mm solid #157a58;border-radius:50%;color:#157a58;font:700 9pt/6.4mm Th,Tahoma,sans-serif;text-align:center}
+.nt{margin:0;color:#53625e;font-size:9.5pt}
+.c{flex:1 0 auto;display:flex;flex-direction:column;border:.35mm solid #0d4a45;border-radius:3mm;overflow:hidden}.c.last{flex:0 0 auto;min-height:180mm}
+.h2{display:flex;align-items:center;gap:4mm;background:#0d4a45;color:#fff;padding:1.8mm 4.5mm;font-size:15pt;font-weight:700}.h2 i{font-style:normal;color:#7fe0b0}.h2 small{margin-right:auto;font-size:11pt;font-weight:400;white-space:nowrap}
+.g2{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 62mm}.a2{display:flex;flex-direction:column;min-width:0}.ds{background:#edf4f1;padding:2.4mm 4mm}.ds p{margin:0}.ds ul{margin:1mm 0 0;padding:0 4mm 0 0}.ds li::marker{color:#157a58}
+.l2{flex:1 0 auto;display:flex;align-items:center;gap:3mm;border-top:.3mm solid #c9d8d4;padding:1.4mm 4mm}.l2 p{margin:0;min-width:0}
+.s2{border-right:.35mm solid #0d4a45;padding:2.5mm 4mm 3mm;display:flex;flex-direction:column;min-width:0}.s2 h3{margin:0 0 1mm;font-size:13pt;color:#0d4a45}
+.n2{flex:1 0 auto;display:flex;flex-wrap:wrap;gap:2mm;align-items:baseline;align-content:flex-end;border-bottom:.3mm solid #7fa39b;padding:1.5mm 0 1mm;min-height:8mm}.n2 b{color:#157a58;flex:none}.n2 span{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.q2{flex:none;margin-top:3mm;text-align:center;font-size:8.5pt;line-height:1.35;color:#44534f}.q2 svg{display:block;width:29mm;height:29mm;margin:0 auto 1mm}.q2.fd{border:.3mm dashed #157a58;border-radius:2mm;padding:4mm 2mm;font-size:11pt;font-weight:700;color:#0d4a45}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:7mm 10mm;padding-top:6mm}.sg div{display:flex;gap:3mm;color:#0d4a45;font-weight:700;font-size:11pt}.sg div:after{content:"";flex:1;border-bottom:.35mm solid #7fa39b}
+[contenteditable]:hover,[contenteditable]:focus{outline:.4mm dashed #2a86bd}
+@media print{[contenteditable]{outline:0!important}.bar{display:none}body{background:#fff}.pg{margin:0;break-after:page}.pg:last-child{break-after:auto}}`;
+  async function open2(t, EL, base, cv = {}, head = '', cnt = []) {
+    const w = window.open('', '_blank');
+    if (!w) return alert('اسمحي بالنوافذ المنبثقة للمنصة ثم اضغطي الزر مرة أخرى');
+    w.document.write('<meta charset="utf-8"><p dir="rtl" style="font:18px Tahoma;padding:30px">جارٍ تجهيز البطاقة…</p>');
+    const svg = async tok => { const d = document.createElement('div'); d.dataset.qr = base + tok; await drawQr(d); if (!d.querySelector('svg')) throw 0; return d.innerHTML; };
+    try {
+      const ed = v => `<span contenteditable="true">${esc(v || '')}</span>`, nm = t.name.replace(/\s+/g, ' ').trim(), ttl = k => esc(NAME[k] || EL[k].t), five = [1, 2, 3, 4, 5];
+      const Q = await Promise.all(EL.map(async (e, k) => e.field ? '<div class="q2 fd">يُقاس ميدانيًا</div>' : `<div class="q2">${await svg(t.pq['E' + k][0].q)}امسحي الرمز لفتح مجلد شواهد العنصر</div>`));
+      const el = k => { const [d, li, end, L] = C[k], e = EL[k];
+        return `<div class="c${k === 10 ? ' last' : ''}"><div class="h2"><i>${AR(k + 1)}</i>${ttl(k)}<small>الوزن <b>${AR(e.w)}٪</b></small></div><div class="g2"><div class="a2"><div class="ds"><p>${d}</p>${li.length || end ? `<ul>${li.map(x => `<li>${x}</li>`).join('')}${end ? `<li>${end}</li>` : ''}</ul>` : ''}</div>${L.map((x, i) => `<div class="l2"><span class="o">${AR(i + 1)}</span><p>${x}</p></div>`).join('')}</div>
+          <div class="s2"><h3>${e.field ? 'المؤشرات' : 'الشواهد'}</h3>${(e.ord || e.ind.map((_, j) => j)).map((j, i) => `<div class="n2"><b>${AR(i + 1)}</b><span>${esc(e.ind[j])}</span></div>`).join('')}${Q[k]}</div></div></div>`; };
+      const cover = `<div class="t2"><h1>بطاقة شواهد<br>الأداء الوظيفي للمعلمة</h1><img src="moe-logo.png" alt="وزارة التعليم"></div>
+        <div class="f2">${[['اسم المعلمة', nm], ['المدرسة', 'المتوسطة الحادية والعشرون'], ['المرحلة', 'المتوسطة'], ['العام الدراسي', '١٤٤٨هـ'], ['التخصص', cv.major], ['المؤهل', cv.qual], ['المسمى الوظيفي', cv.title], ['مديرة المدرسة', head]].map(([l, v]) => `<div><b>${l}</b>${ed(v)}</div>`).join('')}</div>
+        <table class="sm"><tr><th></th><th>العنصر</th><th>الوزن</th><th>مستوى التقدير</th><th>عدد الشواهد</th></tr>${EL.map((e, k) => `<tr><td>${AR(k + 1)}</td><td>${ttl(k)}</td><td>${AR(e.w)}٪</td><td><div class="lv">${five.map(i => `<span class="o">${AR(i)}</span>`).join('')}</div></td><td contenteditable="true">${e.field ? 'ميداني' : cnt[k] ? AR(cnt[k]) : ''}</td></tr>`).join('')}</table>
+        <p class="nt">تُظلَّل دائرة المستوى المناسب لكل عنصر: ١ هو الأدنى و٥ هو الأعلى. وصف كل مستوى في صفحة العنصر.</p>`;
+      const pages = [cover, ...[[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]].map(p => p.map(el).join('')), el(10) + '<div class="sg"><div>توقيع المعلمة</div><div>توقيع مديرة المدرسة</div><div>التاريخ</div><div>التاريخ</div></div>'];
+      const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=840"><base href="${esc(location.href.split('#')[0])}"><title>بطاقة شواهد الأداء رقم ٢ - ${esc(nm)}</title><style>${CSS2}</style></head><body>
+        <div class="bar"><button type="button" onclick="print()">طباعة أو حفظ PDF</button><span>الورق A4 عمودي، والمقياس ١٠٠٪. لتعديل بيانات المعلمة أو عدد الشواهد اضغطي على الخانة واكتبي قبل الطباعة</span></div>
+        ${pages.map((p, i) => `<section class="pg"><div class="in">${p}</div><div class="ft"><span>بطاقة شواهد الأداء الوظيفي للمعلمة</span><span>${AR(i + 1)} / ${AR(pages.length)}</span></div></section>`).join('')}</body></html>`;
+      w.document.open(); w.document.write(html); w.document.close();
+      const fit = () => fitPages(w, 10, 8.6);
+      await Promise.all([400, 700].map(x => w.document.fonts.load(x + ' 10px Th', 'أ'))).catch(() => {}); fit(); w.document.fonts.ready.then(fit);
+    } catch { w.document.body.innerHTML = '<p dir="rtl" style="font:18px Tahoma;padding:30px">تعذّر تجهيز البطاقة، تحقّقي من الاتصال ثم أعيدي المحاولة.</p>'; }
+  }
 
   async function open(t, EL, base, cv = {}, head = '') {
     const w = window.open('', '_blank');   // مباشرة مع الضغطة حتى لا يمنعها المتصفح
@@ -66,16 +121,15 @@ h1,h2{margin:0;color:#0b3a4a;font-size:12.5pt;line-height:1.25;border-bottom:.6m
           ${s.map((x, i) => `<tr>${i ? '' : '<th class="k" rowspan="5"><span>سلالم التقدير</span></th>'}<td class="s"><i>${AR(i + 1)}</i>${x}</td></tr>`).join('')}</table>`; };
       const ed = v => `<td contenteditable="true">${esc(v || '')}</td>`;   // من السيرة الذاتية، وتُكتب باليد قبل الطباعة إن كانت فارغة
       const nm = t.name.replace(/\s+/g, ' ').trim();
-      const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><base href="${esc(location.href.split('#')[0])}"><title>بطاقة شواهد الأداء الوظيفي - ${esc(nm)}</title><style>${CSS}</style></head><body>
+      const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=840"><base href="${esc(location.href.split('#')[0])}"><title>بطاقة شواهد الأداء الوظيفي - ${esc(nm)}</title><style>${CSS}</style></head><body>
         <div class="bar"><button type="button" onclick="print()">طباعة أو حفظ PDF</button><span>الورق A4 عمودي، والمقياس ١٠٠٪. التخصص والمؤهل والمسمى: اضغطي على الخانة في الجدول الأعلى واكتبي قبل الطباعة</span></div>
-        ${PAGES.map((p, i) => `<section class="pg">${i ? '' : `<div class="top"><h1>البيانات الأساسية</h1><img src="moe-logo.png" alt="وزارة التعليم"></div>
-          <table class="inf"><tr><th>المدرسة</th><td>المتوسطة الحادية والعشرون</td><th>المرحلة</th><td>المتوسطة</td></tr><tr><th>اسم المعلمة</th><td>${esc(nm)}</td><th>العام الدراسي</th><td>١٤٤٨هـ</td></tr><tr><th>التخصص</th>${ed(cv.major)}<th>المؤهل</th>${ed(cv.qual)}</tr><tr><th>المسمى الوظيفي</th>${ed(cv.title)}<th>مديرة المدرسة</th>${ed(head)}</tr></table><h2>عناصر تقييم أداء معلم</h2>`}${p.map(el).join('')}</section>`).join('')}</body></html>`;
+        ${PAGES.map((p, i) => `<section class="pg"><div class="in">${i ? '' : `<div class="top"><h1>البيانات الأساسية</h1><img src="moe-logo.png" alt="وزارة التعليم"></div>
+          <table class="inf"><tr><th>المدرسة</th><td>المتوسطة الحادية والعشرون</td><th>المرحلة</th><td>المتوسطة</td></tr><tr><th>اسم المعلمة</th><td>${esc(nm)}</td><th>العام الدراسي</th><td>١٤٤٨هـ</td></tr><tr><th>التخصص</th>${ed(cv.major)}<th>المؤهل</th>${ed(cv.qual)}</tr><tr><th>المسمى الوظيفي</th>${ed(cv.title)}<th>مديرة المدرسة</th>${ed(head)}</tr></table><h2>عناصر تقييم أداء معلم</h2>`}${p.map(el).join('')}</div></section>`).join('')}</body></html>`;
       w.document.open(); w.document.write(html); w.document.close();
       // ٣ صفحات دائمًا: أكبر خط واحد تتسع به الصفحات الثلاث على هذا الجهاز
-      const fit = () => { const B = w.document.body, over = () => [...w.document.querySelectorAll('.pg')].some(p => { const r = p.getBoundingClientRect(), mm = r.width / 210; return p.lastElementChild.getBoundingClientRect().bottom > r.bottom - 7.5 * mm; });
-        for (let z = 9; z >= 6; z -= .1) { B.style.fontSize = z.toFixed(1) + 'pt'; if (!over()) break; } };
+      const fit = () => fitPages(w, 9, 7);
       await Promise.all([400, 700].map(x => w.document.fonts.load(x + ' 10px Th', 'أ'))).catch(() => {}); fit(); w.document.fonts.ready.then(fit);
     } catch { w.document.body.innerHTML = '<p dir="rtl" style="font:18px Tahoma;padding:30px">تعذّر تجهيز الباركود، تحقّقي من الاتصال ثم أعيدي المحاولة.</p>'; }
   }
-  window.PCARD = { open };
+  window.PCARD = { open, open2 };
 })();
