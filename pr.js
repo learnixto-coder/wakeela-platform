@@ -424,5 +424,6 @@
   });
   // نموذج أ يفتح صفحات «التعريف بالمعلمة» نفسها من هنا (PR.profile(k)، ثم PR.PROFILE للعناوين)
   { const s = document.createElement('script'); s.src = 'pcard.js?v=20261230f'; document.head.appendChild(s); }   // بطاقة الطباعة تُحمّل مسبقًا حتى تُفتح النافذة مع الضغطة
-  window.PR = { render, PROFILE, profile: async k => { await pfLoad(); openProfile(k); } };
+  window.PR = { render, PROFILE, profile: async k => { await pfLoad(); openProfile(k); },
+    open: async k => { await pfLoad(); openEl(k); }, model: () => model(me()) };   // 2026-12-30: «سجل توثيق ١٤٤٨هـ» (ph.js) يفتح نافذة العنصر نفسها
 })();
