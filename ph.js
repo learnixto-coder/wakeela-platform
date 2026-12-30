@@ -26,7 +26,7 @@
     '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.3"/><path d="M5.5 16.5c.6-1.8 2-2.8 3.5-2.8s2.9 1 3.5 2.8M14 10h4.5M14 13.5h3.5"/>'
   ];
   const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-  let QR = false, TH = localStorage.getItem('ph-theme') === 'mint' ? 'mint' : 'sky', BUSY = false;
+  let QR = false, TH = localStorage.getItem('ph-theme') === 'mint' ? 'mint' : 'sky', BUSY = false, FROM = false;
 
   document.head.insertAdjacentHTML('beforeend', `<style id="ph-css">
 .ph{--bg1:#eaf4fc;--bg2:#f6fbff;--ink:#2c3e57;--acc:#4a8fd4;--sub:#6b7f99;--c1:#cfe4f7;--c2:#ffeab8;--c3:#d7eedd;
@@ -101,6 +101,37 @@
 
 @media (max-width:560px){.ph{padding:24px 12px 20px;border-radius:22px}.ph .grid{gap:18px 9px}.ph .t{min-height:136px;padding:24px 5px 8px}.ph .lb{font-size:12px;min-height:42px}
   .ph .ic{width:38px;height:38px}.ph .qb{width:44px;height:44px;top:24px;inset-inline-end:calc(50% - 22px)}.ph.qon .t.hasq .ic{transform:scale(.3);opacity:0}}
+/* صفحة البند */
+.ph.fvw{padding:18px 18px 24px;animation:phIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes phIn{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.ph .fv-bar{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:18px;background:var(--b);box-shadow:0 6px 16px rgba(40,60,90,.08);position:relative}
+.ph .fv-bar::before{content:"";position:absolute;top:-9px;inset-inline-start:18px;width:120px;height:14px;border-radius:8px 8px 0 0;background:var(--tb)}
+.ph .back{width:42px;height:42px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .2s}
+.ph .back:hover{transform:translateX(3px)}
+.ph .back svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ph .fv-ic{width:44px;height:44px;flex:none;background:#fff;border-radius:12px;display:grid;place-items:center}
+.ph .fv-ic svg,.ph .fv-empty svg{width:30px;height:30px;fill:none;stroke:var(--ic);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ph .fv-t{flex:1;min-width:0}.ph .fv-t small{display:block;font-size:12px;color:var(--sub)}
+.ph .fv-t h2{margin:0;font-size:clamp(18px,3vw,24px);line-height:1.3}
+.ph .fv-n{flex:none;background:#fff;color:var(--ic);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.ph .fv-h{margin:20px 4px 8px;font-size:15px;color:var(--sub);font-weight:600}
+.ph .fg{margin:0 0 18px}
+.ph .fg h3{display:flex;align-items:center;gap:8px;margin:0 4px 10px;font-size:15.5px;font-weight:700}
+.ph .fg h3 em{font-style:normal;font-size:12px;background:var(--b);color:var(--ic);border-radius:999px;padding:1px 9px}
+.ph .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.ph .fc{--d:0;margin:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(40,60,90,.08);animation:phPop .45s cubic-bezier(.2,.9,.25,1.2) backwards;animation-delay:calc(var(--d) * 45ms + .1s);transition:transform .2s,box-shadow .2s}
+.ph .fc:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(40,60,90,.14)}
+.ph .fc .th-i{width:100%;height:auto;aspect-ratio:4/5;border:0;border-radius:0;background:var(--b);font-size:14px;font-weight:700;color:var(--ic)}
+.ph .fc figcaption{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12.5px;line-height:1.4;min-height:44px}
+.ph .fc figcaption span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ph .ty{flex:none;font-style:normal;font-size:9.5px;font-weight:700;color:#fff;border-radius:4px;padding:1px 5px;background:#7b8aa3}
+.ph .ty.pdf{background:#e2574c}.ph .ty.doc{background:#2b6fc9}.ph .ty.ppt{background:#d2672b}.ph .ty.xls{background:#22874f}.ph .ty.img{background:#9a6bd1}.ph .ty.vid{background:#333}
+.ph .none{margin:0 4px;color:var(--sub);font-size:13px}
+.ph .fv-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 10px;background:rgba(255,255,255,.7);border-radius:18px;text-align:center}
+.ph .fv-empty svg{width:54px;height:54px}.ph .fv-empty span{color:var(--sub);font-size:13.5px}
+.ph .fv-act{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.ph a.tb{text-decoration:none;color:inherit}
+@media (max-width:560px){.ph .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.ph .fv-ic{display:none}.ph.fvw{padding:14px 10px 20px}}
 @media (prefers-reduced-motion:reduce){.ph *,.ph{animation:none!important;transition:none!important}}
 </style>`);
 
@@ -118,9 +149,40 @@
         <span class="ic">${svg(IC[i])}</span><span class="lb">${esc(x.name)}</span><span class="st">${st}</span></button>`;
     }).join('');
   }
+  // صفحة البند (2026-12-30، طلبها: «مثل الفيديو تفتح على صفحة مباشرة يتم الاطلاع على الشواهد مباشرة»): #ph/e<k>
+  // كل الشواهد بصور كبيرة مرتبة حسب المؤشر؛ الضغط على الصورة يفتحها كاملة (thumbsFill → thumbZoom في index.html)
+  const typeOf = x => (x.x || (x.n.match(/\.([a-z0-9]+)$/i) || [, ''])[1] || '').toUpperCase();
+  function card(t, c, x) {
+    const ty = typeOf(x), cl = /PDF/.test(ty) ? 'pdf' : /DOCX?/.test(ty) ? 'doc' : /PPTX?/.test(ty) ? 'ppt' : /XLSX?/.test(ty) ? 'xls' : /MP4|MOV/.test(ty) ? 'vid' : 'img';
+    const nm = x.n.split(' / ').pop().replace(/\.[^.]+$/, '');
+    return `<figure class="fc"><span class="th-i" role="button" tabindex="0" data-n="${esc(x.n)}" data-url="${esc(c.info.url ? wFileUrl(c.info.url, x.n.split(' / ').join('/')) : '')}" data-key="${esc(t.name + '|' + c.f.key + '|' + x.n)}" data-x="${esc(x.x || '')}"></span>
+      <figcaption><i class="ty ${cl}">${esc(ty || 'ملف')}</i><span>${esc(nm)}</span></figcaption></figure>`;
+  }
+  function filePage(k) {
+    const t = me(), e = PR.model().E[k]; if (!e) return '';
+    const i = k, [b, tb, ic] = COL[ORDER[i]], ord = e.ord || e.ind.map((_, j) => j);
+    const sorted = cells => cells.flatMap(c => c.info.files.map(x => ({ c, x }))).sort((p, q) => (q.x.d || '').localeCompare(p.x.d || ''));
+    const used = new Set(ord.flatMap(j => e.ind[j].all));
+    const groups = ord.map((j, n) => ({ h: `${AR(n + 1)}. ${e.ind[j].name}`, L: sorted(e.ind[j].all) }));
+    const rest = sorted(e.shown.filter(c => !used.has(c))); if (rest.length) groups.push({ h: 'شواهد أخرى في مجلد العنصر', L: rest });
+    let d = 0;
+    const body = e.field ? `<div class="fv-empty">${svg(IC[i])}<b>يُقاس هذا العنصر ميدانيًا</b><span>لا يحتاج إلى إرفاق شواهد.</span></div>`
+      : !e.files ? `<div class="fv-empty">${svg(IC[i])}<b>لا توجد شواهد بعد</b><span>ارفعي أول شاهد من زر «إرفاق شاهد» بالأسفل.</span></div>`
+      : groups.map(g => `<section class="fg"><h3>${esc(g.h)}<em>${AR(g.L.length)}</em></h3>${g.L.length ? `<div class="fgrid">${g.L.map(({ c, x }) => card(t, c, x).replace('<figure class="fc"', `<figure class="fc" style="--d:${Math.min(d++, 14)}"`)).join('')}</div>` : '<p class="none">لا يوجد شاهد لهذا المؤشر</p>'}</section>`).join('');
+    const f0 = e.all[0];
+    return `<div class="ph ${TH} fvw" id="phRoot" style="--b:${b};--tb:${tb};--ic:${ic}"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+      <div class="fv-bar"><button type="button" class="back" data-ph-back aria-label="رجوع">${svg('<path d="M9 6l6 6-6 6"/>')}</button>
+        <span class="fv-ic">${svg(IC[i])}</span><div class="fv-t"><small>${AR(String(k + 1).padStart(2, '0'))}، سجل توثيق ${AR(1448)}هـ</small><h2>${esc(e.t)}</h2></div>
+        <span class="fv-n">${e.field ? 'ميداني' : AR(e.files) + ' شاهد'}</span></div>
+      <h4 class="fv-h">الملفات</h4>${body}
+      <div class="fv-act"><button type="button" class="tb" data-ph-manage="${k}">${svg('<path d="M12 5v14M5 12h14"/>')}${e.field ? 'التقدير: نفّذ / لم ينفّذ' : 'إرفاق شاهد والتقدير'}</button>
+        ${e.field ? '' : `<a class="tb" href="${esc(f0 ? f0.info.url : e.pfUrl || t.url)}" target="_blank" rel="noopener">${svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}فتح المجلد في OneDrive</a>`}</div>
+      <div class="ft">✦ بالعلم نرتقي ✦</div></div>`;
+  }
   function render() {
     const t = me(); if (!t) return '<div class="empty card">لا توجد بيانات</div>';
     setTimeout(fill);
+    const m = location.hash.match(/^#ph\/e(\d+)$/); if (m && +m[1] < PR.model().E.length) return filePage(+m[1]);
     return `<div class="ph ${TH}${QR ? ' qon' : ''}" id="phRoot"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="wipe"></i>
       <div class="hd"><span class="kick"><i>✦</i>سجل<i>✦</i></span>
         <h2>سجل توثيق شواهد الأداء الوظيفي</h2><span class="yr">${AR(1448)}هـ</span>
@@ -135,7 +197,7 @@
       <div class="ft">✦ بالعلم نرتقي ✦</div></div>`;
   }
   // الباركود يُرسم مرة واحدة عند أول فتح (drawQr من index.html)
-  function fill() { const r = document.getElementById('phRoot'); if (!r) return; r.querySelectorAll('.qb[data-qr]:empty').forEach(drawQr);
+  function fill() { const r = document.getElementById('phRoot'); if (!r) return; if (r.classList.contains('fvw')) return thumbsFill(r); r.querySelectorAll('.qb[data-qr]:empty').forEach(drawQr);
     if (!r.classList.contains('ready')) setTimeout(() => r.classList.add('ready'), 1300); }
 
   async function printIt() {
@@ -162,10 +224,12 @@
     if (e.target.closest('[data-ph-qr]')) { QR = !QR; r.classList.toggle('qon', QR); e.target.closest('[data-ph-qr]').setAttribute('aria-pressed', QR); fill(); return; }
     if (e.target.closest('[data-ph-th]')) return theme(r);
     if (e.target.closest('[data-ph-print]')) return printIt();
+    if (e.target.closest('[data-ph-back]')) { if (FROM) { FROM = false; history.back(); } else location.hash = '#ph'; return; }
+    const mg = e.target.closest('[data-ph-manage]'); if (mg) return PR.open(+mg.dataset.phManage);
     const t = e.target.closest('[data-ph]'); if (!t) return;
     t.classList.remove('tap'); void t.offsetWidth; t.classList.add('tap');   // حركة الضغطة ثم تُفتح نافذة البند
     const k = t.dataset.ph;
-    setTimeout(() => { t.classList.remove('tap'); k === 'cv' ? PR.profile('cv') : PR.open(+k); }, 300);
+    setTimeout(() => { t.classList.remove('tap'); if (k === 'cv') return PR.profile('cv'); FROM = true; location.hash = '#ph/e' + k; window.scrollTo({ top: 0 }); }, 300);
   });
   window.PH = { render };
 })();
