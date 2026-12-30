@@ -132,6 +132,16 @@
 .ph .fv-act{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
 .ph a.tb{text-decoration:none;color:inherit}
 @media (max-width:560px){.ph .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.ph .fv-ic{display:none}.ph.fvw{padding:14px 10px 20px}}
+.ph .fc .th-i.sharp img{object-position:top}
+.ph-v{position:fixed;inset:0;z-index:60;background:rgba(20,28,40,.72);display:flex;flex-direction:column;align-items:center;overflow:auto;padding:14px;animation:phFade .25s ease;font-family:"Thmanyah Sans",system-ui,sans-serif}
+@keyframes phFade{from{opacity:0}}
+.ph-v header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;width:min(920px,100%);padding:10px 14px;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.ph-v header b{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph-v header a,.ph-v header button{flex:none;font:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:999px;border:0;cursor:pointer;text-decoration:none}
+.ph-v header a{background:#2c3e57;color:#fff}.ph-v header button{background:#eef2f7;color:#2c3e57}
+.ph-v .pp{width:min(920px,100%);display:flex;flex-direction:column;gap:12px;padding:12px 0 30px}
+.ph-v .pp img{width:100%;min-height:200px;background:#fff;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:phPop .4s ease backwards}
+.ph-v .pp p{margin:0;text-align:center;color:#fff;font-size:13.5px}
 @media (prefers-reduced-motion:reduce){.ph *,.ph{animation:none!important;transition:none!important}}
 </style>`);
 
@@ -158,6 +168,43 @@
     return `<figure class="fc"><span class="th-i" role="button" tabindex="0" data-n="${esc(x.n)}" data-url="${esc(c.info.url ? wFileUrl(c.info.url, x.n.split(' / ').join('/')) : '')}" data-key="${esc(t.name + '|' + c.f.key + '|' + x.n)}" data-x="${esc(x.x || '')}"></span>
       <figcaption><i class="ty ${cl}">${esc(ty || 'ملف')}</i><span>${esc(nm)}</span></figcaption></figure>`;
   }
+  // الصور الواضحة (2026-12-30، «عند التكبير لا تظهر واضحة»): صفحات الملفات بالحجم الكامل من صفحة الباركود site/q
+  // (tools/qr_files.py: q/f/<n>.json قائمة مشفّرة بلا رمز، q/p/<n>.bin صفحات WebP لكل ملف بمفتاحه) — نفس طريقة q/index.html
+  const u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), enc = s => new TextEncoder().encode(s);
+  const aes = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const dec = async (key, b) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12));
+  const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const QF = {}, PG = {};
+  const base = n => n.split(/ \/ |\//).pop().trim();
+  async function qList(tok) {
+    const n = (await sha(enc('n' + tok))).slice(0, 24), r = await fetch('q/f/' + n + '.json', { cache: 'no-cache' }); if (!r.ok) return [];
+    const box = await r.json(); if (!box.o) return [];   // بلا رمز فقط
+    const k = await crypto.subtle.importKey('raw', enc('|' + tok), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: u8(box.s), iterations: box.i }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await dec(key, u8(box.d)))).g.flatMap(g => g[1]);
+  }
+  const qFiles = k => QF[k] ||= (async () => { const pq = me().pq || {}, toks = Object.entries(pq).filter(([id]) => id === 'E' + k || id.startsWith(k + '.')).flatMap(([, L]) => L.map(q => q.q));
+    const m = {}; for (const L of await Promise.all([...new Set(toks)].map(t => qList(t).catch(() => [])))) L.forEach(f => { if (f.p) m[base(f.n)] ||= f; }); return m; })();
+  const page = (f, i) => PG[f.k + i] ||= (async () => { const raw = u8(f.k), nm = (await sha(new Uint8Array([...raw, ...enc(String(i))]))).slice(0, 24);
+    const p = await fetch('q/p/' + nm + '.bin'); if (!p.ok) throw p.status;
+    return URL.createObjectURL(new Blob([await dec(await aes(raw), new Uint8Array(await p.arrayBuffer()))], { type: 'image/webp' })); })().catch(e => { delete PG[f.k + i]; throw e; });
+  async function sharpen(k) {   // صورة البطاقة = الصفحة الأولى بالحجم الكامل
+    const m = await qFiles(k), r = document.getElementById('phRoot'); if (!r || !r.classList.contains('fvw')) return;
+    const io = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; io.unobserve(en.target); const s = en.target, f = s._qf;
+      page(f, 1).then(u => { s.replaceChildren(Object.assign(document.createElement('img'), { src: u, alt: '' })); s.classList.add('sharp'); }, () => {}); }), { rootMargin: '300px' });
+    r.querySelectorAll('.fc .th-i').forEach(s => { const f = m[base(s.dataset.n)]; if (f) { s._qf = f; io.observe(s); } });
+  }
+  function viewer(s) {
+    const f = s._qf, v = Object.assign(document.createElement('div'), { className: 'ph-v', role: 'dialog' });
+    v.innerHTML = `<header><b>${esc(base(s.dataset.n))}</b>${s.dataset.url ? `<a href="${esc(s.dataset.url)}" target="_blank" rel="noopener">فتح في OneDrive</a>` : ''}<button type="button" data-v-x>إغلاق</button></header>
+      <div class="pp">${Array.from({ length: f.p }, (_, i) => `<img alt="صفحة ${AR(i + 1)}" data-i="${i + 1}">`).join('')}${f.t ? `<p>تظهر أول ${AR(f.p)} صفحات من ${AR(f.t)}، والملف كاملًا من زر OneDrive.</p>` : ''}</div>`;
+    const close = () => { v.remove(); document.removeEventListener('keydown', kd); document.body.style.overflow = ''; }, kd = e => { if (e.key === 'Escape') close(); };
+    v.addEventListener('click', e => { if (e.target === v || e.target.closest('[data-v-x]')) close(); }); document.addEventListener('keydown', kd);
+    document.body.append(v); document.body.style.overflow = 'hidden';
+    v.querySelectorAll('img[data-i]').forEach(im => page(f, +im.dataset.i).then(u => im.src = u, () => im.replaceWith(Object.assign(document.createElement('p'), { textContent: 'تعذّر تحميل هذه الصفحة.' }))));
+  }
+  // يسبق معاينة المنصة الصغيرة (thumbZoom) إذا كان للملف صفحات واضحة
+  document.addEventListener('click', e => { const s = e.target.closest('#phRoot.fvw .fc .th-i'); if (!s || !s._qf) return; e.preventDefault(); e.stopPropagation(); viewer(s); }, true);
   function filePage(k) {
     const t = me(), e = PR.model().E[k]; if (!e) return '';
     const i = k, [b, tb, ic] = COL[ORDER[i]], ord = e.ord || e.ind.map((_, j) => j);
@@ -197,7 +244,7 @@
       <div class="ft">✦ بالعلم نرتقي ✦</div></div>`;
   }
   // الباركود يُرسم مرة واحدة عند أول فتح (drawQr من index.html)
-  function fill() { const r = document.getElementById('phRoot'); if (!r) return; if (r.classList.contains('fvw')) return thumbsFill(r); r.querySelectorAll('.qb[data-qr]:empty').forEach(drawQr);
+  function fill() { const r = document.getElementById('phRoot'); if (!r) return; if (r.classList.contains('fvw')) { thumbsFill(r); const m = location.hash.match(/^#ph\/e(\d+)$/); if (m) sharpen(+m[1]); return; } r.querySelectorAll('.qb[data-qr]:empty').forEach(drawQr);
     if (!r.classList.contains('ready')) setTimeout(() => r.classList.add('ready'), 1300); }
 
   async function printIt() {

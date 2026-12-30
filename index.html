@@ -1417,7 +1417,7 @@ let phLoad = null;
 function phPage() {
   if (!window.PR) { prPage(); return '<div class="card pad"><p class="muted" style="margin:0">جارٍ التحميل…</p></div>'; }
   if (window.PH) return PH.render();
-  phLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'ph.js?v=20261230b'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
+  phLoad ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'ph.js?v=20261230c'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
     .then(() => route(), () => { phLoad = null; });
   return '<div class="card pad"><p class="muted" style="margin:0">جارٍ التحميل…</p></div>';
 }
