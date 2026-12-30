@@ -22,7 +22,7 @@
   window.folderQr = async (tok, title) => {
     const bd = document.createElement('div');
     bd.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(30,24,60,.55);display:grid;place-items:center;padding:16px';
-    bd.innerHTML = '<div role="dialog" aria-modal="true" style="background:#fff;color:#2b2743;border-radius:18px;padding:22px;width:min(340px,100%);text-align:center"><b style="display:block;font-size:18px;margin-bottom:12px"></b><div data-q style="width:210px;margin:0 auto"></div><p style="margin:12px 0;font-size:14px;line-height:1.7">عند المسح تُكتب الأرقام السرية مرة واحدة، ثم تظهر ملفات المجلد.</p><button type="button" class="btn" data-pr>طباعة الباركود</button> <button type="button" class="btn ghost" data-x>إغلاق</button></div>';
+    bd.innerHTML = '<div role="dialog" aria-modal="true" style="background:#fff;color:#2b2743;border-radius:18px;padding:22px;width:min(340px,100%);text-align:center"><b style="display:block;font-size:18px;margin-bottom:12px"></b><div data-q style="width:210px;margin:0 auto"></div><p style="margin:12px 0;font-size:14px;line-height:1.7">عند المسح تظهر ملفات المجلد مباشرة.</p><button type="button" class="btn" data-pr>طباعة الباركود</button> <button type="button" class="btn ghost" data-x>إغلاق</button></div>';
     bd.querySelector('b').textContent = title;
     const q = bd.querySelector('[data-q]'); q.dataset.qr = 'https://learnixto-coder.github.io/wakeela-platform/q/#' + tok;
     bd.addEventListener('click', e => {

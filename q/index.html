@@ -14,7 +14,7 @@ button,.b{display:inline-block;font:600 16px/1.5 inherit;font-family:inherit;bac
 <form id="f" hidden><label for="c">الرمز</label><input id="c" inputmode="numeric" autocomplete="off" maxlength="12"><button>عرض الملفات</button><p class="err" id="e" role="alert"></p></form>
 <div id="l"></div><div class="links" id="k" hidden></div></main>
 <div id="v" role="dialog" aria-modal="true" hidden></div>
-<script src="../od.js?v=20261230a"></script>
+<script src="../od.js?v=20261230b"></script>
 <script>
 (async () => {
   const $ = i => document.getElementById(i), tok = location.hash.slice(1), HOST = 'https://asrgirls-my.sharepoint.com/', AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -58,6 +58,7 @@ button,.b{display:inline-block;font:600 16px/1.5 inherit;font-family:inherit;bac
       $('l').replaceChildren(...d.g.flatMap(([g, F]) => [el('h2', { textContent: `${g} (${AR(F.length)})` }), el('div', { className: 'grid' }, ...F.map(f => { const th = el('span', { className: 'th', textContent: f.p ? '…' : (f.n.split('.').pop() || '').toUpperCase() });
         if (f.p) { th._f = f; io.observe(th); } return el('button', { type: 'button', className: 't', onclick: () => view(f) }, th, el('span', { className: 'nm', textContent: f.n })); }))]));
       links(); };
+    if (box.o) return show(await unlock(''));   // بلا رمز
     const KEY = 'q.pin', saved = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.x > Date.now() ? s.p : ''; } catch { return ''; } })();   // يُحفظ على جهاز الزائرة ١٢ ساعة
     if (saved) try { return show(await unlock(saved)); } catch { localStorage.removeItem(KEY); }
     $('m').textContent = 'اكتبي الرمز لعرض الملفات.'; $('f').hidden = false; $('c').focus();
